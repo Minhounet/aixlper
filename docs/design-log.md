@@ -4624,3 +4624,73 @@ observed with its kata or eval, both decoys dropped. Previous `improve.md`
 evidence and proposed defining `Seen:` instead. That point was right: the
 decision-entry template now shows the optional `Seen:` line. Details in
 `evals/agents/README.md`.
+
+## `saiban-orchestrator`: contribute mode, external skills, and improve mode fed by other teams' skills
+
+**Asked by the author.** Their company is starting team skills, which will
+partly overlap aixlper's. Three needs: (1) act as a skill creator for the
+team, offering the generic parts of the skills and agents without pushing
+the author's own way of developing (no theme, no personal design patterns);
+(2) inspect the team's skills and take what is good back into aixlper, as
+improve mode does with code; (3) let saiban use external skills as
+reinforcement, described in a reference.
+
+**Decided.**
+- **Contribute mode** (`references/contribute.md`), a seventh mode: a new,
+  repeated, known process, so a mode, not a new agent. The target repo's own
+  format and rules govern; overlap with a target skill is checked first (an
+  addition to that skill rather than a competing one); every rule is sorted
+  into practice, opinion, aixlper-only, project-specific or already there;
+  only practice is kept, opinion only as an option the project turns on; the
+  body starts with "project conventions first"; written on a branch in the
+  target, never pushed. Excluded from yolo.
+- The sorting goes to `tantei-inspector` (criteria 1 and 5): the author's own
+  session shares the reasons behind the author's opinions, so it would rate
+  them as common practice, which is exactly the bias the author wants to
+  avoid. Same isolation as improve mode, so no second inspector.
+- **External skills** (`references/external-skills.md`): a private registry,
+  `~/.claude/external-skills.md`, never in the clone, since team skills and
+  their names can be internal. Each entry gives `For`, `When`, `Role`
+  (reinforces / fills / replaces in a project path) and `On conflict`
+  (default: ask). One pipeline row loads them; they never remove a gate,
+  review or proof. A conflict is quoted on both sides; a project rule
+  usually beats an aixlper style rule, a process rule doesn't give way
+  unless the user says so.
+- **Improve mode, item 7:** external skills as evidence, compared rule by
+  rule with the overlapping aixlper skill; only what holds beyond that team
+  is proposed. Item 6's guards apply more strictly (the evidence names it
+  only as "an external skill").
+- The loop closes: contribute mode ends by proposing a registry entry for
+  each contributed skill, so the team's version can reinforce the pipeline
+  in the team's projects.
+
+Rejected: a separate "export" skill (same clone, inspect, gate, apply shape
+as improve mode, so a copy) and a registry committed to aixlper (public).
+Not run yet; no eval case.
+
+**Token audit, same day (asked by the author: "not what we use every
+day").** Daily cost, not cost per use, is what counts. Both new references
+cost nothing until used. The first version still added +1157 B to the
+always-loaded `SKILL.md` (~290 tokens, every saiban session, since `ci` puts
+it in the system prompt) and +264 B to `tantei-inspector`'s description
+(agent list, every session). It also had `external-skills.md` read the
+registry "at the start of every mode": a file read every session for
+something rarely used, and not needed, since installed skills are already
+in the skill list. Fixed: the contribute paragraph cut to a pointer (the
+process is in the reference), the pipeline row now fires on the skill list
+and points to the reference, the registry is read only when an external
+skill is about to be used (no entry: reinforces + ask), the inspector
+bullet and description cut back. Net always-loaded cost of the feature:
++401 B in `SKILL.md`, +86 B in the agent description. `improve.md` item 7
+(+942 B) stays: improve mode only.
+
+**Evaluated, same day (asked by the author).** Two new `tantei-inspector`
+agent-eval cases, `--case contribute` and `--case external`, each with an
+ablation arm, one Sonnet run per arm, about $0.64 (details in
+`evals/agents/README.md`). Contribute 6/6, its plain-session arm 6/6 too;
+external 3/3, its baseline (before item 7) 3/3 too, plus one noisy
+proposal and the company skill's name in its preamble. Both work; neither
+is shown to be needed by these fixtures, which are too clear. The
+orchestrator's lazy use of the registry (an external skill picked up from
+the skill list, its entry read only then) was not run: it needs a full
+`saiban-orchestrator` session.

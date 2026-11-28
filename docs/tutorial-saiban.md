@@ -21,7 +21,7 @@ how the skills were used. They were `iterate`, `iterate-reviewer` and
 | `kenji-reviewer` | Reviewer: checks each AC's work against the skills, reports, never fixes | Fresh eyes and no write access: it can't fix what it reviews | `saiban-orchestrator`, after each AC | No |
 | `shonin-dev` | Implementer: writes one GREEN without seeing the test plan or the ACs | It must not know what tests come next, so its code can't be biased toward them | `saiban-orchestrator`, the GREENs of a large TDD run, one dev per run (fix, build) | Yes |
 | `mokugeki-tester` | UI tester: writes and runs each AC's Playwright check, reports what it saw | It must not know the change (diff, app source, design), so its check follows the AC, not the code | `saiban-orchestrator`, UI mode, one tester per screen | Check files only |
-| `tantei-inspector` | Inspector: reads how the skills were used, proposes changes to them | Read-only, and must not know the working session's reasons; its long reading stays out of the main session | `saiban-orchestrator`, improve mode | No |
+| `tantei-inspector` | Inspector: reads how the skills were used, proposes changes to them | Read-only, and must not know the working session's reasons; its long reading stays out of the main session | `saiban-orchestrator`, improve and contribute modes | No |
 
 The four helpers run on Sonnet whatever model the main session uses
 (`model: sonnet` in their frontmatter): their work is following written
@@ -115,7 +115,22 @@ Then describe the work in your first message. Two examples:
   marked "observed, not proven". You accept or reject each one;
   accepted ones are applied and committed in your aixlper clone, never in the
   project. Needs the skills installed with `./scripts/install.sh --link`,
-  otherwise it only prints the patch.
+  otherwise it only prints the patch. It can also learn from another team's
+  skills (*"compare our team's review skill with mine"*): only what holds
+  beyond that team, rewritten, never copied.
+- **Contribute mode** (give a skill to another team's skill repo):
+  *"contribute tantei-debug to the team skills in ~/work/team-skills"*.
+  It checks the target for an overlapping skill first, has
+  `tantei-inspector` sort each rule into shared practice or your own
+  opinion, asks you to confirm the sorting, then writes a neutral version
+  (no theme, the project's conventions first, opinions only as options) on
+  a branch in the target, in its format. Never pushes.
+- **External skills** (any mode): list a team's skills in
+  `~/.claude/external-skills.md` (private, never in this repo), each with
+  what it is for, when it applies and its role (reinforces an aixlper
+  skill, fills a gap, or replaces one in a given project), and the
+  orchestrator loads it at that step. Format:
+  `skills/saiban-orchestrator/references/external-skills.md`.
 - **Direct mode** (anything else): a question, a small edit, a command. It
   just does it, with no ceremony, so you never need plain `claude`.
 
