@@ -141,3 +141,16 @@ With the skill only (`--ablation none`), 3 runs per case: **18/18** on the six
 lost 5 runs to an account usage limit mid-run ("session limit" from the
 agent or the judge). Those were re-run, not counted as failures. $4.47 in all.
 No no-skill Opus arm yet.
+
+### 2026-11-29: after "build log to a file, verdict only"
+
+Sonnet, `--runs 3`, with/without, both scoped-build cases, $0.74.
+`scoped-build-and-evidence` (Maven): 1.00 vs 0.33 (Δ +0.67), every judge
+vote unanimous. `scoped-build-and-evidence-gradle`: 0.50 vs 0.00. The two
+failing "with" runs (scores 0.00 and 0.50) took **one turn**: the skill
+never loaded, and the answer was the model's own (`--rerun -i`, `-i` being
+what the skill forbids in the loop). The one run that loaded it scored 1.00
+on both graders and used the new commands verbatim (log to
+`build/tdd.log`, verdict grep, `TEST-*.xml` for count and message). So the
+change holds where the skill is present; the open problem on this case is
+triggering, not the rule.

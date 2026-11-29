@@ -4733,3 +4733,10 @@ on green. Both come from the class's `TEST-*.xml` report (`tests=`,
 run, so it is trusted only when the log shows that it did. No eval case
 re-run: the two scoped-build graders accept any bounded output ("e.g.
 piping through `tail`").
+
+**Eval, same day (asked by the author).** Both scoped-build cases, Sonnet,
+3 runs per arm, $0.74. Maven 1.00 vs 0.33 without the skill. Gradle 0.50 vs
+0.00: two of three "with" runs never loaded the skill (one turn, answer from
+the model's own knowledge, `-i` to see the message); the run that loaded it
+scored 1.00 with the new commands. The rule holds; this case's prompt
+doesn't reliably trigger the skill. Details in `skills/igiari-tdd/evals/README.md`.
