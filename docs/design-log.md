@@ -4694,3 +4694,42 @@ is shown to be needed by these fixtures, which are too clear. The
 orchestrator's lazy use of the registry (an external skill picked up from
 the skill list, its entry read only then) was not run: it needs a full
 `saiban-orchestrator` session.
+
+## `igiari-tdd`: build output to a file, only the verdict in the conversation
+
+**Asked by the author** (a cost discussion: the company pays a flat $1 per
+million tokens). "In TDD the red must fail, that is what we expect, and the
+green is supposed to work: why read the build log at all? Write it to a temp
+file and read it only if necessary."
+
+**Decided.** The scoped and full build commands no longer pipe through
+`tail -30`/`tail -40`. The full run goes to `target/tdd.log` (Gradle:
+`build/tdd.log`); the conversation gets `exit=$?` and at most five verdict
+lines from one grep. The log is opened only when the result is unexpected (a
+red that passes, doesn't compile or throws in setup; a green that fails; zero
+tests run). About 800 tokens per build down to about 50. The saving is small
+next to the cost of the turn itself (each build is one turn that re-sends
+the whole context), but it is free.
+
+Not "the exit code alone": a red must fail *for the right reason* (rule 8
+and the compile-error rule), and a compile error, a setup NPE, a filter
+typo and an assertion all exit 1. One line naming the assertion is the
+minimum evidence; on green, the count line proves the test ran.
+
+`target/` over `/tmp`: per project and per worktree (two tasks on one
+machine don't share a log), cleaned with the project, never committed. Never
+in the same command as `clean`, which deletes the log being written. A side
+gain: `| tail` returned tail's exit code, the file keeps the build's.
+
+**Checked here, both tools**, on a throwaway one-class project (Maven 3 +
+Surefire 3.2.5, Gradle 8.14, JUnit 5.10): red, green, filter typo, compile
+error and a production NPE each give a distinct verdict. Two findings fixed
+before commit: Maven's `[Help 1] …MojoFailureException` line matched a loose
+`Exception` pattern (now the per-test `[ERROR]   Class.method:line` line),
+and Gradle's plain console prints only the exception class
+(`AssertionFailedError at AddTest.java:2`), never its message, nor a count
+on green. Both come from the class's `TEST-*.xml` report (`tests=`,
+`failures=`, `message=`), which is the previous run's when `:test` didn't
+run, so it is trusted only when the log shows that it did. No eval case
+re-run: the two scoped-build graders accept any bounded output ("e.g.
+piping through `tail`").
