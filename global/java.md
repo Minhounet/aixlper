@@ -47,8 +47,10 @@ Never raise a diagnostic log to INFO just to make it visible during a debugging 
 
 This applies to every change: new features, bug fixes, and refactors alike.
 
-1. **Red** — write or update the test first. If the change affects a constructor signature, update every affected test constructor call first. The code must not compile, or the test must fail.
+For any Java test, build or production-code change, load the `igiari-tdd` skill: it holds the full rules and the build commands.
+
+1. **Red** — write or update the test first. If the change affects a constructor signature, update every affected test constructor call first. The test must fail on its assertion: a compile error is not a red yet — add a stub that compiles, then see the assertion fail.
 2. **Green** — change only the production code needed to make the test pass. Nothing else.
 3. **Refactor** — clean up with tests green.
 
-**Never touch a production source file before the test is red.** For constructor signature changes specifically: update all test call sites first, confirm the build fails to compile, then fix the production constructor.
+**No production logic before the test is red.** The only production edit allowed before it is the stub that lets the test compile (`igiari-tdd` rule 4). For constructor signature changes specifically: update all test call sites first (the compile errors show every one is covered), add the new parameter to the production constructor with no behaviour, then see the assertion fail before using it.

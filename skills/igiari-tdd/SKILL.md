@@ -1,6 +1,6 @@
 ---
 name: igiari-tdd
-description: Enforces one-test-at-a-time Test-Driven Development for Java, non-negotiably — never more than one failing test at a time, minimal implementation only, a mandatory refactor checkpoint every cycle, and test-scoped builds during the loop with a full project build only at the very end. Use whenever writing or changing Java production code, and load kanpeki-fp with it — the green gate checks kanpeki-fp's signature rules.
+description: Enforces one-test-at-a-time Test-Driven Development for Java, non-negotiably — never more than one failing test at a time, minimal implementation only, a mandatory refactor checkpoint every cycle, and test-scoped builds during the loop with a full project build only at the very end. Use whenever writing or changing Java production code, or running a Java test or build during a TDD cycle, and load kanpeki-fp with it — the green gate checks kanpeki-fp's signature rules.
 ---
 
 # Java TDD — Baby Steps
@@ -641,40 +641,59 @@ anything else here. Always suppress the noise that carries no evidence:
 - **Gradle:** `--console=plain` (no ANSI redraw). **Never `-i`/`--info`
   or `--debug` in the loop** — INFO logs every task and every dependency
   resolution, and can cost more tokens in one run than this whole skill.
-- **Bound the output.** Pipe through `tail -30`, and on a green run the
-  summary line plus exit 0 is sufficient evidence for rule 8 — don't echo
-  the full run. Reach for unfiltered output only while diagnosing an
-  actual failure, and only for that run.
+- **Log to a file, read only the verdict.** The full run goes to
+  `target/tdd.log` (Gradle: `build/tdd.log`); the conversation gets the
+  exit code and a few verdict lines. That is the output rule 8 asks for
+  when the result is the **expected** one: a red that fails on its
+  assertion, a green whose count line shows the test ran. Open the log
+  (grep or `tail`, that run only) when the result is **unexpected**: a red
+  that passes, fails to compile or throws in setup; a green that fails;
+  zero tests run. A file also keeps the build's own exit code, which
+  `| tail` replaces with its own. Never with `clean` in the same command:
+  it deletes the log it is writing.
 
 **Maven**
 ```bash
-# scoped (during the cycle) — one test class, or one method
-mvn -B --no-transfer-progress test -Dtest=ClassNameTest 2>&1 | tail -30
-mvn -B --no-transfer-progress test -Dtest=ClassNameTest#methodName 2>&1 | tail -30
+mkdir -p target   # once
+V='Tests run:|No tests|COMPILATION ERROR|\[ERROR\]   [[:alnum:]_$.]+:[0-9]+ '
+
+# scoped (during the cycle) — one test class, or ClassNameTest#methodName
+mvn -B --no-transfer-progress test -Dtest=ClassNameTest > target/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V" target/tdd.log
 
 # full (end of task only, once) — verify, not test: also runs ITs,
 # quality gates bound to verify, and packaging, like Gradle's `build`
-mvn -B --no-transfer-progress verify 2>&1 | tail -40
+mvn -B --no-transfer-progress verify > target/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V|BUILD" target/tdd.log
 
 # multi-module: when the test's module depends on an uninstalled sibling
 mvn -o -B --no-transfer-progress test -pl <module> -am -Dtest=ClassNameTest \
-    -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | tail -30
+    -Dsurefire.failIfNoSpecifiedTests=false > target/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V" target/tdd.log
 ```
 
 **Gradle**
 ```bash
-# scoped (during the cycle) — one test class, or one method
-./gradlew test --tests "com.example.ClassNameTest" --console=plain 2>&1 | tail -30
-./gradlew test --tests "com.example.ClassNameTest.methodName" --console=plain 2>&1 | tail -30
+mkdir -p build   # once
+V='FAILED|Exception|Error|No tests found|BUILD'
+# the console names the exception, not its message: the class's report has
+# both the count and the message (<module>/build/... in a multi-module build;
+# it is the last run's, so trust it only when the log shows :test ran)
+R='tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"|message="[^"]*"'
+
+# scoped (during the cycle) — one test class, or ClassNameTest.methodName
+./gradlew test --tests "com.example.ClassNameTest" --console=plain > build/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V" build/tdd.log
+grep -hoE "$R" build/test-results/test/TEST-com.example.ClassNameTest.xml
 
 # continuous — re-runs on every save; the closest thing to a TDD mode
 ./gradlew test --tests "com.example.ClassNameTest" --continuous --console=plain
 
-# force execution when a checkpoint must be trustworthy
-./gradlew test --tests "com.example.ClassNameTest" --rerun --console=plain 2>&1 | tail -30
+# force execution when a checkpoint must be trustworthy: add --rerun
 
 # full (end of task only, once)
-./gradlew build --console=plain 2>&1 | tail -40
+./gradlew build --console=plain > build/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V" build/tdd.log
 ```
 
 Surefire fails on its own when `-Dtest=` matches nothing
