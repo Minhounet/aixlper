@@ -4740,3 +4740,21 @@ piping through `tail`").
 the model's own knowledge, `-i` to see the message); the run that loaded it
 scored 1.00 with the new commands. The rule holds; this case's prompt
 doesn't reliably trigger the skill. Details in `skills/igiari-tdd/evals/README.md`.
+
+**Triggering fixed, same day (asked by the author: "what is more
+reliable?").** Explicit loading beats a description: `saiban-orchestrator`
+already loads `igiari-tdd` by name, so the gap was plain sessions, and the
+description only said "writing or changing Java production code", not
+running a test. Two changes: the description adds "or running a Java test
+or build during a TDD cycle" (~15 tokens per session, helps plugin-only
+users), and `global/java.md` (always loaded for the author) says to load the
+skill for any Java test, build or change. Re-run: Gradle case 0.50 → 1.00
+(3/3), Maven unchanged at 1.00.
+
+Same commit, a contradiction found while checking: `global/java.md` called
+"the code must not compile" a valid red and said never to touch production
+before the red, while `igiari-tdd` rule 4 says a compile error is not a
+red and allows exactly one production edit first, the compiling stub.
+`java.md` now follows the skill, including for a constructor signature
+change (call sites first, then the new parameter with no behaviour, then
+the assertion red).

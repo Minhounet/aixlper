@@ -154,3 +154,10 @@ on both graders and used the new commands verbatim (log to
 `build/tdd.log`, verdict grep, `TEST-*.xml` for count and message). So the
 change holds where the skill is present; the open problem on this case is
 triggering, not the rule.
+
+Then the description gained "or running a Java test or build during a TDD
+cycle" (it only named writing code, and this prompt asks how to run one).
+Same settings, $0.86: Gradle 1.00 vs 0.17 (3/3 runs loaded the skill, each
+~$0.11 against ~$0.05 for a run that skips it), Maven unchanged at 1.00 vs
+0.33. `global/java.md`'s new pointer to the skill plays no part here: the
+eval doesn't load the author's global config.
