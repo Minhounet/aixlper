@@ -229,6 +229,8 @@ Then each AC is its own TDD run:
    runs another implementation) is committed outside the step sequence, as
    `igiari-tdd` rule 6 says; where the AC is checked on a running app, name
    it in the `Resume` block's `Not on server`.
+   Read the compiler's deprecation notes for the files the run wrote, as
+   `igiari-tdd`'s end-of-task section says, before the review.
 3. Spawn `kenji-reviewer` (below) on the AC's run. Fix each `blocking`
    finding with a new red/green cycle, or ask the user if it is a real fork;
    note `minor` ones in the decision log. Re-review after a fix.

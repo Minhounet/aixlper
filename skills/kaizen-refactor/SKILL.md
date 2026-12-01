@@ -146,6 +146,10 @@ covered:
    the `yusaburi-mutation` skill and run it on the classes about to change,
    by its rules; each survivor is a hole to fill with a characterization
    test before the Tier 2 move.
+5. Before centralizing a literal or constant that other classes also
+   declare, mutate its value in the new place, one run per distinct value:
+   a test that still passes protects nothing there. Say which values are
+   unprotected in the commit message.
 
 **Who writes the characterization tests.** By the time you know a Tier 2
 change is needed, you already know what the code is *supposed* to become —

@@ -173,12 +173,16 @@ touches; REFACTOR owns what only shows across cycles.
 the domain, such as rolls per frame, a delimiter, a threshold, a
 divisor in a leap-year rule or an offset with a domain meaning (the bonus
 roll after a spare, `get(2)`). Name it as a constant, even when it "reads
-as itself" (`year % 4`, `take(2)`). Two cases are not magic:
+as itself" (`year % 4`, `take(2)`). Three cases are not magic:
 - **The value the test expects back.** Rule 5's hardcoded return
   (`return 0;`, `return "I";`) is the answer, not a rule.
 - **A symbol table that is the domain's data** (`"I"`, `"V"`, `"X"`), as
   long as it's declared once, as a constant or a table. Inlined in logic
   (`"I".repeat(number)`), it's magic again.
+- **A boolean handed to an API that takes a String.** `"true"` or
+  `"false"` there is a type boundary, not a rule. Keep a `boolean` up to
+  that one call and convert it there (`String.valueOf(enabled)`); never a
+  pair of `ENABLED`/`DISABLED` String constants.
 
 `0` and `1` as plain arithmetic (a start value, `+ 1`, a first index) are
 not domain rules. When one of them is a rule (a minimum length of 1), it
@@ -189,6 +193,12 @@ its own value (`FOUR = 4`, `COMMA = ","`, `TWO = 2`) moves the literal
 without saying what it means: still a miss. Name what it stands for
 (`DELIMITER`, `ROLLS_PER_FRAME`, or a table such as
 `SUBTRACTIVE_NUMERALS`).
+
+**Look before you name.** Before declaring a constant, grep its literal in
+the project and read the constants classes of the dependencies on the
+classpath: reuse one that exists. If only private copies exist in other
+classes, do not add one more: log it as a deferred refinement (declaring
+it once is a refactor beyond this run).
 
 **A green that generalizes owns the literals it carries over.** When a
 green turns an earlier hardcoded case into a loop, a recursion or a table,
@@ -569,7 +579,11 @@ When there are no more behaviors left for the current task, run the full
 project build once as the final step, then print the "Deferred refinement
 notes" list accumulated during the task (see the Advanced refinement rule
 above) — explicitly say "none" if nothing was logged — the "Decided
-deviations" list ("none" if empty), and the "Super-green misses" count with its list ("0" if none). Then **audit the
+deviations" list ("none" if empty), and the "Super-green misses" count with its list ("0" if none). Also read the
+compiler's deprecation and unchecked notes for the files the task wrote
+(`-Xlint:deprecation`; with an IDE connected, run its inspection on those
+files) and fix or log each one: a note nobody read is a defect the task
+left. Then **audit the
 task's history** with `scripts/audit-tdd-history.sh` (in this skill's
 directory), passing `--base <the commit the task started from>`, the scoped
 test command as `--test-cmd`, and the full-build command as `--full-cmd`.

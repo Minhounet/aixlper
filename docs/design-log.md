@@ -4786,3 +4786,33 @@ Two frictions, both decided by hand mid-run:
 
 No audit-script change: the existing "NOT A STEP COMMIT" flag is enough. A
 `wire N` step kind in the audit is possible later if the flag becomes noise.
+
+## `igiari-tdd`, `kaizen-refactor`, `saiban-orchestrator`: four findings from a refactoring review
+
+Asked by the author after a build-mode run on a Java service, when they
+reviewed the result with refactoring in mind. Evidence: that review's
+findings, observed in one project, not proven by a kata. The wording is
+written fresh; no project name, class or identifier is copied.
+
+1. **A boolean handed to an API that takes a String.** The greens had
+   created a pair of `ENABLED`/`DISABLED` String constants to satisfy the
+   magic-literal rule, and the author objected to the layer. `"true"` there
+   is a type boundary, not a domain rule. `igiari-tdd` now lists it among
+   the cases that are not magic: keep a boolean until the one call that
+   wants a String.
+2. **Constants redeclared although they already existed.** The same values
+   existed as private constants in three classes and as public constants in
+   a dependency, and the run declared them again. `igiari-tdd` gets a "Look
+   before you name" paragraph: grep the literal and read the dependencies'
+   constants classes; with only private copies elsewhere, log a deferred
+   refinement instead of adding one more.
+3. **A compiler deprecation note read as "cause unknown".** It was logged
+   as a deferred note and left, and an IDE inspection found the cause
+   later. `igiari-tdd`'s end-of-task section now asks to read the compiler's
+   deprecation and unchecked notes for the files the task wrote, and
+   `saiban-orchestrator`'s loop points at it before the review.
+4. **Centralizing a constant without checking the net.** Mutating the
+   value in its new place showed that the tests of one of the classes using
+   it protected only one of the levels. `kaizen-refactor`'s safety net gets
+   a fifth point: mutate each distinct value in the new place and say in the
+   commit message which ones are unprotected.
