@@ -448,6 +448,14 @@ destination — it never moves up when you're allowed to build the road.
    it's still green. If genuinely none apply, say so explicitly ("refactor
    checklist: nothing applies") — do not silently skip the step.
 
+   **A wiring change is not a refactor.** Adding or removing a bean
+   annotation or qualifier, or deleting a placeholder so the running app
+   uses another implementation, changes behavior and no unit test sees it.
+   Commit it on its own, outside the step sequence (a subject with no
+   `red`/`green`/`refactor`/`guard`, e.g. `wire: <what now runs>`; the audit
+   lists it as "NOT A STEP COMMIT", to read), list it under "Decided
+   deviations", and run the full build for it.
+
    **Tracing test refactors.** Any time this step changes test code itself
    (merging tests into a `@ParameterizedTest` is the case that comes up
    most, but this covers any other restructuring of existing tests too —
@@ -731,7 +739,13 @@ non-negotiable regardless.
   `@Mock`, for collaborators you don't own — services, gateways, clients.
   Repositories are the one exception: prefer the in-memory fake above
   instead of mocking them. `lenient()` may be used freely — no need to
-  justify each use.
+  justify each use. Strict stubs (the extension's default) fail a test
+  whose stubbed call the production code never makes
+  (`UnnecessaryStubbingException`), so a faked first green (`return true`)
+  cannot pass: the first green must already use the stubbed collaborator,
+  and the planned second test, the one meant to break the fake, passes on
+  arrival. Plan it as a guard from the start ("Order the plan", step 2)
+  rather than meeting it as a mid-run deviation.
 - **No static mocking (`mockStatic`, PowerMock) as a default move.**
   Needing one is a signal the production code depends on a static
   directly — see chottomatte-archi's "Author's preferences" for the

@@ -4758,3 +4758,31 @@ red and allows exactly one production edit first, the compiling stub.
 `java.md` now follows the skill, including for a constructor signature
 change (call sites first, then the new parameter with no behaviour, then
 the assertion red).
+
+## `igiari-tdd` and `saiban-orchestrator`: strict stubs against a faked green, and the wiring change that is not a refactor
+
+Asked by the author after a build-mode run (a real adapter for a port that
+had an always-false placeholder). Evidence: that run's review, observed in
+one project, not proven by a kata.
+
+Two frictions, both decided by hand mid-run:
+
+1. **Strict Mockito stubs break the fake-first green.** The first planned
+   green was `return true`; the test's stubs (session user, attribute
+   values) were then never used and `UnnecessaryStubbingException` failed
+   it. The first green had to read the stubbed collaborator, so the planned
+   second test, meant to break the fake, passed on arrival and became a
+   guard mid-run. Rule: the Mocking preference now says so, and points at
+   "Order the plan" step 2 so the guard is planned up front.
+2. **A bean swap was committed as `refactor N`.** Adding the component and
+   qualifier and deleting the placeholder changed what the running app does,
+   which rule 6 (behavior-preserving) cannot cover, and the audit has no
+   category for it. The reviewer flagged it. Rule: a wiring change is its
+   own commit outside the step sequence (`wire: ...`), listed under
+   "Decided deviations", with a full build; the audit already prints such a
+   commit as "NOT A STEP COMMIT", to read. `saiban-orchestrator` points at
+   the rule and asks that it be named in `Not on server` when the AC is
+   checked on a running app.
+
+No audit-script change: the existing "NOT A STEP COMMIT" flag is enough. A
+`wire N` step kind in the audit is possible later if the flag becomes noise.

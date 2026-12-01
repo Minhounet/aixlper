@@ -225,6 +225,10 @@ Then each AC is its own TDD run:
    If the audit script cannot run (no approval for it), do by hand the checks
    `igiari-tdd`'s audit section lists, and say so under Open in the final
    report.
+   A wiring change (a bean, a qualifier, a placeholder deleted so the app
+   runs another implementation) is committed outside the step sequence, as
+   `igiari-tdd` rule 6 says; where the AC is checked on a running app, name
+   it in the `Resume` block's `Not on server`.
 3. Spawn `kenji-reviewer` (below) on the AC's run. Fix each `blocking`
    finding with a new red/green cycle, or ask the user if it is a real fork;
    note `minor` ones in the decision log. Re-review after a fix.
