@@ -4840,3 +4840,20 @@ with, 0.20 without (Δ +0.70, Sonnet 5+5), against 0.83 before; details in
 `skills/igiari-tdd/evals/README.md`. Left for later, not worth an eval yet:
 `saiban-orchestrator`'s `shonin-dev` "How" paragraph (~1.3KB, read only when
 the dev is on), which has no eval case of its own.
+
+## `saiban-orchestrator`: `shonin-dev`'s hand-over moved to `references/dev.md`
+
+Follow-up to the Gradle move above, asked by the author, with an eval. The
+"How: one dev per TDD run" paragraph (what each message to the dev carries,
+when a dev is reused or fresh) is needed only once the dev is on, but the
+skill is resident in every `ci` session. It moved verbatim to
+`references/dev.md`; `SKILL.md` keeps the "When" rules and the rule
+statements (one dev per run, never the test plan, ticket or ACs, its green
+checked as your own) with the pointer. 34.3 → 33.5KB.
+
+No case covered it, so `dev-hand-over` was written first and run before the
+move as the baseline. The first after-move run dropped to 0.84 on split
+votes over answers that met the grader; the grader left open whether the
+test's own name ("usesInjectedClock") counts as a hint. Clarified, then
+both versions re-run with the same grader: 1.00 after, 0.96 before, 0.00
+without the skill. Details in `skills/saiban-orchestrator/evals/README.md`.
