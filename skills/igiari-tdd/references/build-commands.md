@@ -89,17 +89,29 @@ stale the moment you edit that sibling — and because the old API is still pres
 there, you get silently outdated behaviour instead of a compile error. It is the one
 speedup that can make a green cycle lie to you.
 
-**Gradle**
+**Gradle** — the inner loop `SKILL.md` asks for: full run to a log file, exit code
+and verdict lines into the conversation, the log opened only on an unexpected result.
 ```bash
-# scoped (during the cycle) — one test class, or one method
-./gradlew test --tests "com.example.ClassNameTest"
-./gradlew test --tests "com.example.ClassNameTest.methodName"
+mkdir -p build   # once
+V='FAILED|Exception|Error|No tests found|BUILD'
+# the console names the exception, not its message: the class's report has
+# both the count and the message (<module>/build/... in a multi-module build;
+# it is the last run's, so trust it only when the log shows :test ran)
+R='tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"|message="[^"]*"'
 
-# continuous — re-runs that scoped test on every save; the closest fit to this loop
-./gradlew test --tests "com.example.ClassNameTest" --continuous
+# scoped (during the cycle) — one test class, or ClassNameTest.methodName
+./gradlew test --tests "com.example.ClassNameTest" --console=plain > build/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V" build/tdd.log
+grep -hoE "$R" build/test-results/test/TEST-com.example.ClassNameTest.xml
+
+# continuous — re-runs on every save; the closest thing to a TDD mode
+./gradlew test --tests "com.example.ClassNameTest" --continuous --console=plain
+
+# force execution when a checkpoint must be trustworthy: add --rerun
 
 # full (end of task only, once)
-./gradlew build
+./gradlew build --console=plain > build/tdd.log 2>&1
+echo "exit=$?"; grep -m5 -E "$V" build/tdd.log
 ```
 
 `--continuous` (short `-t`) is the nearest thing either tool has to a TDD mode: it
