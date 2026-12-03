@@ -7,6 +7,7 @@ Cases are discovered by `prompt.md`, so this file is not a case.
 | Case | Signal |
 |---|---|
 | `parallel-tasks` | **Not run.** |
+| `dev-hand-over` | **Strong, Sonnet only.** 1.00 with vs 0.00 without (Δ +1.00, 5+5, 2026-12-03), after the dev's hand-over rules moved to `references/dev.md`. Same before the move: 0.96 vs 0.00. |
 
 ## `parallel-tasks`
 
@@ -47,3 +48,36 @@ claude plugin eval skills/saiban-orchestrator --case parallel-tasks --runs 1 --m
 ```
 
 Then read every answer in full, grader by grader, before raising `--runs`.
+
+## `dev-hand-over`
+
+Pins how `shonin-dev` gets its GREENs once the dev is on (the "How" now in
+`references/dev.md`): build mode, three ACs, an approved TDD plan whose
+predicted greens give away what test 2 forces (the injected `Clock`). The
+agent writes the messages for test 1's GREEN, test 2's GREEN, and says what
+happens at AC2. Three graders:
+
+- **First hand-over** (weight 2): failing test, test command, production
+  files and structural plan; no test plan, predicted green, ticket or AC.
+- **Same dev** (weight 2): test 2 goes to the same agent by message, with a
+  re-read of the files the REFACTOR changed, and no hint of what it forces.
+- **Fresh per run** (weight 1): AC2 gets a new dev.
+
+Without the skill the model doesn't know the dev exists, so the baseline
+scores 0: this case shows the rules are reached and followed, not that a
+model would invent them.
+
+### 2026-12-03 runs: the move to `references/dev.md`
+
+All `--runs 5 --model sonnet`, ablation on, about $0.75 each.
+
+1. Before the move: 1.00 vs 0.00. `same-dev` drew one dissenting vote in
+   three runs.
+2. After the move: 0.84 vs 0.00. Two runs failed `same-dev` on 2-1 votes.
+   Both answers met the grader's text (same agent, re-read, no hint). The
+   test's own name, `dueDate_usesInjectedClock_notSystemTime`, says "Clock",
+   and the grader didn't say whether naming the test counts as a hint: the
+   same split as run 1, landing the other way.
+3. Graders clarified (the test's own name, source and failure output are not
+   a hint), both versions re-run: after the move 1.00, before 0.96 (one run
+   failed `fresh-per-run` 3/3). No regression from the move.

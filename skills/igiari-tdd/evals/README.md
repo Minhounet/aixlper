@@ -10,7 +10,7 @@ Cases are discovered by `prompt.md`, so this file is not a case.
 | `scoped-build-and-evidence` | **Strong.** 1.00 on both models. |
 | `generalize-just-enough` | **Strong, and the only case with a measured skill effect.** 1.00 with skill vs 0.00 without (Δ 1.00, judges unanimous, 2026-10-02, after one grader fix). |
 | `one-test-per-step` | **Weak — do not read as a model signal.** |
-| `scoped-build-and-evidence-gradle` | **Moderate, Sonnet-only so far.** 0.83 average across 6 Sonnet samples (2026-09-22); `cache-honesty` shows real judge noise — see below. Still no Opus data. |
+| `scoped-build-and-evidence-gradle` | **Strong, Sonnet-only so far.** 0.90 with vs 0.20 without (Δ +0.70, 5+5, 2026-12-03, after the Gradle commands moved to `references/build-commands.md`); 0.83 across 6 samples before (2026-09-22). Judge noise on both graders — see below. Still no Opus data. |
 | `super-green-gate` | **Strong.** 5/5 with skill vs 0/5 without (Δ 1.00, Sonnet, 2026-10-08). Without the skill the answer is always "commit it, clean up in refactor". |
 | `super-green-gate-nesting` | **Strong.** 4/5 vs 0/5 (Δ 0.80, Sonnet). The one miss flattened the nesting but left `4`/`100` bare: "magic literal" is undefined in the skill. |
 | `super-green-gate-null` | **Moderate.** 5/5 vs 2/5 (Δ 0.60, Sonnet). |
@@ -69,6 +69,24 @@ repeatedly. Fixed by naming both forms as acceptable in `criteria.md`;
 re-run with no other change scored 1.00. Still only one Sonnet run — full
 `--runs 5` × both models calibration is outstanding before this case's score
 means anything beyond "the grader no longer has that specific blind spot."
+
+### 2026-12-03: the Gradle commands moved to the reference, Δ +0.70
+
+`SKILL.md`'s Gradle command block moved to "Gradle" in
+`references/build-commands.md` (it replaced the older copy there); the
+Gradle rules stayed inline (`--console=plain`, never `-i`, log to file, the
+XML report, `--rerun` for untracked inputs). `--runs 5 --model sonnet`,
+ablation on, $0.91. With the skill: 1.00 ×4 and 0.50 ×1 (mean 0.90).
+Without: 0.00, 0.50, 0.50, 0.00, 0.00 (mean 0.20); no baseline run passed
+`criteria`. The skill still reaches the commands: the failing with-skill
+answer quotes the reference's exact block (`R=` report pattern, `tdd.log`).
+That run failed `criteria` 3/3 although its scoped command was right
+(`:billing-core:test --tests ... --rerun --console=plain`, log to file,
+verdict lines only). The likely cause is that it also showed the single
+end-of-task `./gradlew build` the skill requires, and the grader's FAIL
+line ("proposes a full-project build") does not exclude it. Not changed
+here: one sample, judges gave no reasons, and rewording a grader in the
+same commit as the change it measures would muddy both.
 
 ### 2026-09-22 smoke test: `cache-honesty` has its own judge-noise problem
 

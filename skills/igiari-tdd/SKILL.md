@@ -694,29 +694,11 @@ mvn -o -B --no-transfer-progress test -pl <module> -am -Dtest=ClassNameTest \
 echo "exit=$?"; grep -m5 -E "$V" target/tdd.log
 ```
 
-**Gradle**
-```bash
-mkdir -p build   # once
-V='FAILED|Exception|Error|No tests found|BUILD'
-# the console names the exception, not its message: the class's report has
-# both the count and the message (<module>/build/... in a multi-module build;
-# it is the last run's, so trust it only when the log shows :test ran)
-R='tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"|message="[^"]*"'
-
-# scoped (during the cycle) — one test class, or ClassNameTest.methodName
-./gradlew test --tests "com.example.ClassNameTest" --console=plain > build/tdd.log 2>&1
-echo "exit=$?"; grep -m5 -E "$V" build/tdd.log
-grep -hoE "$R" build/test-results/test/TEST-com.example.ClassNameTest.xml
-
-# continuous — re-runs on every save; the closest thing to a TDD mode
-./gradlew test --tests "com.example.ClassNameTest" --continuous --console=plain
-
-# force execution when a checkpoint must be trustworthy: add --rerun
-
-# full (end of task only, once)
-./gradlew build --console=plain > build/tdd.log 2>&1
-echo "exit=$?"; grep -m5 -E "$V" build/tdd.log
-```
+**Gradle:** the same pattern (log to `build/tdd.log`, exit code plus a few
+verdict lines, `--console=plain`) plus the per-class XML report, since the
+console names the exception but not its message. The exact commands are
+under "Gradle" in `references/build-commands.md`: read them before the
+first scoped run of a Gradle project, never on a Maven one.
 
 Surefire fails on its own when `-Dtest=` matches nothing
 (`failIfNoSpecifiedTests` defaults to `true`), so a filter typo is already

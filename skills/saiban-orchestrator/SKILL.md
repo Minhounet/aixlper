@@ -317,20 +317,10 @@ checks.
   benefit is not yet measured; the user pays that wherever the bias is
   likely or has been seen, not on every small run. Log every decision.
 
-  **How: one dev per TDD run, not one per GREEN.** At the run's first
-  GREEN, spawn it with the failing test, the test command, the production
-  files in play and the approved structural plan: never the test plan, the
-  ticket or the ACs. For each later GREEN of the same run, send that same
-  agent the next failing test and ask it to re-read the production files
-  first (your REFACTOR changed them since). The message names the failing
-  test, the files and the test command, and nothing else about the work: no
-  hint of what the test forces (the plan's predicted greens included), no behaviour the coming tests will ask for,
-  no praise or critique that names a later step. If the test cannot pass
-  without more information, the dev says so. Its skills load once instead of
-  every cycle. A new run (the next AC) gets a fresh dev. If its green goes
-  wrong, or you cannot message a spawned agent, spawn a fresh one for that
-  GREEN. Check its green exactly as you check your own (`igiari-tdd`'s
-  green gate, Super Green included) before committing it.
+  **How: one dev per TDD run, not one per GREEN;** it never gets the test
+  plan, the ticket or the ACs, and you check its green exactly as your own.
+  Read `references/dev.md` at the run's first GREEN: what each message
+  carries and leaves out, and when a dev is fresh or reused.
 
 - **`mokugeki-tester`, on by default in UI mode** ("no tester" turns it
   off for the session). It writes and runs each AC's check without ever

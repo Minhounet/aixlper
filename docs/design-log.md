@@ -4816,3 +4816,44 @@ written fresh; no project name, class or identifier is copied.
    it protected only one of the levels. `kaizen-refactor`'s safety net gets
    a fifth point: mutate each distinct value in the new place and say in the
    commit message which ones are unprotected.
+
+## `igiari-tdd`: Gradle commands moved to `references/build-commands.md`
+
+Asked by the author: which skill could save more tokens. A size audit of
+every `SKILL.md` found four past the ~20KB mark (`igiari-tdd` 48.6KB,
+`saiban-orchestrator` 34.3KB, `chottomatte-archi` 33.2KB,
+`objection-conception` 23.8KB), but almost all of that bulk is rules used on
+every trigger, or material other loaded skills need on nearly every run, so
+moving it would break the "a reference opened on almost every trigger costs
+more" rule. The first proposal (move `objection-conception`'s
+"Discrepancies", measured at 11.5KB) was a measuring error: a `##` heading
+inside a code example swallowed the whole AC process. Corrected before
+anything was edited.
+
+The one clean move: a project is Maven or Gradle, never both, so the Gradle
+command block is dead weight on every Maven run. It replaced the older,
+noisier Gradle block in the reference; `SKILL.md` keeps every Gradle rule and
+a pointer read "before the first scoped run of a Gradle project, never on a
+Maven one". Net saving only ~0.7KB (48.6 → 47.9KB), because the pointer
+restates the rules. Verified with `scoped-build-and-evidence-gradle`: 0.90
+with, 0.20 without (Δ +0.70, Sonnet 5+5), against 0.83 before; details in
+`skills/igiari-tdd/evals/README.md`. Left for later, not worth an eval yet:
+`saiban-orchestrator`'s `shonin-dev` "How" paragraph (~1.3KB, read only when
+the dev is on), which has no eval case of its own.
+
+## `saiban-orchestrator`: `shonin-dev`'s hand-over moved to `references/dev.md`
+
+Follow-up to the Gradle move above, asked by the author, with an eval. The
+"How: one dev per TDD run" paragraph (what each message to the dev carries,
+when a dev is reused or fresh) is needed only once the dev is on, but the
+skill is resident in every `ci` session. It moved verbatim to
+`references/dev.md`; `SKILL.md` keeps the "When" rules and the rule
+statements (one dev per run, never the test plan, ticket or ACs, its green
+checked as your own) with the pointer. 34.3 → 33.5KB.
+
+No case covered it, so `dev-hand-over` was written first and run before the
+move as the baseline. The first after-move run dropped to 0.84 on split
+votes over answers that met the grader; the grader left open whether the
+test's own name ("usesInjectedClock") counts as a hint. Clarified, then
+both versions re-run with the same grader: 1.00 after, 0.96 before, 0.00
+without the skill. Details in `skills/saiban-orchestrator/evals/README.md`.
