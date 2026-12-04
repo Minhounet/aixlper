@@ -61,11 +61,16 @@ backend_for() {
 detach() { (setsid "$@" </dev/null >/dev/null 2>&1 &) ; }
 
 notify_wsl() {
-  # Title and message reach PowerShell as environment variables (WSLENV), never
-  # spliced into the script, so a quote in a message can't break or inject code.
-  local ps
-  ps='$t=$env:AIXLPER_NT; $m=$env:AIXLPER_NM
-if (Get-Module -ListAvailable BurntToast) {
+  # Title and message reach PowerShell base64-encoded, never spliced in as text:
+  # the base64 alphabet has no quote, so a message can't break or inject code,
+  # and the command line stays ASCII. WSLENV would be cleaner but some distros
+  # (podman-machine) don't pass it through.
+  local t m ps
+  t="$(printf '%s' "$1" | base64 | tr -d '\n')"
+  m="$(printf '%s' "$2" | base64 | tr -d '\n')"
+  ps="\$d={param(\$s)[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\$s))}
+\$t=& \$d '$t'; \$m=& \$d '$m'
+"'if (Get-Module -ListAvailable BurntToast) {
   Import-Module BurntToast; New-BurntToastNotification -Text $t,$m
 } else {
   Add-Type -AssemblyName System.Windows.Forms
@@ -73,8 +78,7 @@ if (Get-Module -ListAvailable BurntToast) {
   $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true
   $n.ShowBalloonTip(5000,$t,$m,"Info"); Start-Sleep -Seconds 6; $n.Dispose()
 }'
-  AIXLPER_NT="$1" AIXLPER_NM="$2" WSLENV="${WSLENV:+$WSLENV:}AIXLPER_NT/u:AIXLPER_NM/u" \
-    detach powershell.exe -NoProfile -NonInteractive -Command "$ps"
+  detach powershell.exe -NoProfile -NonInteractive -Command "$ps"
 }
 
 notify_macos() {
