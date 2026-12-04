@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# notify.sh: Notification and Stop hook. A desktop popup when Claude needs
+# you (a permission to grant, input awaited) or has finished its answer, so
+# you can do something else while it works.
+#
+# Off unless you turn it on: not everyone wants popups.
+#
+#   AIXLPER_NOTIFY         off (default, also when unset), auto (pick the
+#                          notifier for this machine), or force one of:
+#                          wsl, macos, linux, bell.
+#   AIXLPER_NOTIFY_EVENTS  Which hook events notify, comma or space separated.
+#                          Default: Notification,Stop.
+#
+# Court style, like the saiban-orchestrator yells: "NOT SO FAST!" when Claude
+# needs you, "Court adjourned." when it has finished. AIXLPER_NO_COURT=1 (the
+# switch that also silences court-session.sh) gives plain titles instead.
+#
+# Set them in ~/.claude/aixlper.env and re-run scripts/install-global.sh (they
+# land in settings.json's env), or export them in your shell.
+#
+# auto picks, in order:
+#   wsl    WSL: a Windows toast through powershell.exe (the BurntToast module
+#          when installed, otherwise a tray balloon, nothing to install).
+#   macos  osascript "display notification".
+#   linux  notify-send, when a graphical session is there.
+#   bell   none of the above: a terminal bell, when a terminal is reachable.
+#
+# Usage, besides being run as a hook:
+#   notify.sh --test    Send a test popup (auto when AIXLPER_NOTIFY is off).
+#   notify.sh --which   Print the notifier auto or AIXLPER_NOTIFY would use.
+#   notify.sh --help    This text.
+#
+# Never blocks Claude: the popup runs detached, and a missing notifier is a
+# silent no-op. Pure bash + sed: no jq, as for the rest of global/.
+set -uo pipefail
+
+usage() { sed -n '2,/^set -uo pipefail/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
+
+is_wsl() {
+  [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null
+}
+
+detect() {
+  if is_wsl && command -v powershell.exe >/dev/null 2>&1; then echo wsl
+  elif [ "$(uname -s)" = Darwin ] && command -v osascript >/dev/null 2>&1; then echo macos
+  elif command -v notify-send >/dev/null 2>&1 \
+       && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then echo linux
+  else echo bell
+  fi
+}
+
+backend_for() {
+  case "$1" in
+    auto|on|1|true|yes) detect ;;
+    wsl|macos|linux|bell) echo "$1" ;;
+    *) echo off ;;
+  esac
+}
+
+# Detached and fully redirected: the hook returns at once, the popup lives on.
+detach() { (setsid "$@" </dev/null >/dev/null 2>&1 &) ; }
+
+notify_wsl() {
+  # Title and message reach PowerShell as environment variables (WSLENV), never
+  # spliced into the script, so a quote in a message can't break or inject code.
+  local ps
+  ps='$t=$env:AIXLPER_NT; $m=$env:AIXLPER_NM
+if (Get-Module -ListAvailable BurntToast) {
+  Import-Module BurntToast; New-BurntToastNotification -Text $t,$m
+} else {
+  Add-Type -AssemblyName System.Windows.Forms
+  $n=New-Object System.Windows.Forms.NotifyIcon
+  $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true
+  $n.ShowBalloonTip(5000,$t,$m,"Info"); Start-Sleep -Seconds 6; $n.Dispose()
+}'
+  AIXLPER_NT="$1" AIXLPER_NM="$2" WSLENV="${WSLENV:+$WSLENV:}AIXLPER_NT/u:AIXLPER_NM/u" \
+    detach powershell.exe -NoProfile -NonInteractive -Command "$ps"
+}
+
+notify_macos() {
+  detach osascript -e 'on run argv' \
+    -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+    -e 'end run' "$1" "$2"
+}
+
+notify_linux() { detach notify-send -a "Claude Code" "$1" "$2"; }
+
+notify_bell() { { printf '\a' > /dev/tty; } 2>/dev/null || true; }
+
+send() { "notify_$1" "$2" "$3"; }
+
+# Value of a top-level string field in the hook's JSON input.
+json_field() {
+  printf '%s' "$2" | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" | head -n 1
+}
+
+case "${1:-}" in
+  -h|--help) usage; exit 0 ;;
+  --which) backend_for "${AIXLPER_NOTIFY:-off}"; exit 0 ;;
+  --test)
+    b="$(backend_for "${AIXLPER_NOTIFY:-off}")"
+    [ "$b" = off ] && b="$(detect)"
+    echo "notifier: $b"
+    send "$b" "🦔 HOLD IT!" "Test notification from notify.sh"
+    exit 0 ;;
+  "") ;;
+  *) echo "error: unknown argument: $1 (see --help)" >&2; exit 1 ;;
+esac
+
+backend="$(backend_for "${AIXLPER_NOTIFY:-off}")"
+[ "$backend" = off ] && exit 0
+
+input="$(cat 2>/dev/null || true)"
+event="$(json_field hook_event_name "$input")"
+events=",$(printf '%s' "${AIXLPER_NOTIFY_EVENTS:-Notification,Stop}" | tr ' ' ','),"
+case "$events" in *",$event,"*) ;; *) exit 0 ;; esac
+
+cwd="$(json_field cwd "$input")"
+project="$(basename "${CLAUDE_PROJECT_DIR:-${cwd:-$PWD}}")"
+case "$event" in
+  Notification) msg="$(json_field message "$input")"; msg="${msg:-Claude needs you}"
+                court="🦔 NOT SO FAST!" ;;
+  Stop) msg="Claude has finished"; court="⚖️ Court adjourned." ;;
+  *) msg="$event"; court="⚖️ $event" ;;
+esac
+
+if [ "${AIXLPER_NO_COURT:-0}" = "1" ]; then
+  send "$backend" "Claude Code: $project" "$msg"
+else
+  send "$backend" "$court" "$project: $msg"
+fi
+exit 0

@@ -20,7 +20,8 @@
 #   AIXLPER_REF          Branch/tag/commit to fetch when not run from a clone.
 #   AIXLPER_SHELL_RC     Shell rc file that gets the `ci` alias. Defaults to
 #                        ~/.bashrc.
-#   ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, HTTP_PROXY, NO_PROXY
+#   ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, HTTP_PROXY, NO_PROXY,
+#   AIXLPER_NOTIFY, AIXLPER_NOTIFY_EVENTS
 #                        Override whatever aixlper.env provides.
 #
 # Flags:
@@ -60,14 +61,15 @@ DRY_RUN=0
 # litellm-budget.py is the
 # statusLine/SessionStart-hook script settings.template.json wires in below;
 # court-session.sh is the SessionStart hook that opens the court (the open
-# saiban-orchestrator cases); cycle-cost.py is run by hand to price an
+# saiban-orchestrator cases); notify.sh is the Notification/Stop hook that
+# pops up a desktop toast (off unless AIXLPER_NOTIFY is set); cycle-cost.py is run by hand to price an
 # implementation cycle. The scripts need
 # their executable bit preserved, which the copy loop below handles
 # for any file in this list, not just this one.
 # agents/*.md land in ~/.claude/agents/, which makes them available in
 # every project without being the default anywhere. They are found by glob
 # once the source is known (below), so a new agent can't be forgotten here.
-CONFIG_FILES=(CLAUDE.md java.md nuxeo.md litellm-budget.py court-session.sh cycle-cost.py)
+CONFIG_FILES=(CLAUDE.md java.md nuxeo.md litellm-budget.py court-session.sh notify.sh cycle-cost.py)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -166,6 +168,8 @@ resolve ANTHROPIC_BASE_URL;   base_url="$RESOLVED"
 resolve ANTHROPIC_AUTH_TOKEN; auth_token="$RESOLVED"
 resolve HTTP_PROXY;           http_proxy_val="$RESOLVED"
 resolve NO_PROXY;             no_proxy_val="$RESOLVED"
+resolve AIXLPER_NOTIFY;       notify_val="$RESOLVED"
+resolve AIXLPER_NOTIFY_EVENTS; notify_events_val="$RESOLVED"
 
 add_entry CLAUDE_CODE_ENABLE_TELEMETRY "0"
 add_entry ANTHROPIC_BASE_URL "$base_url"
@@ -177,6 +181,9 @@ add_entry http_proxy "$http_proxy_val"
 add_entry https_proxy "$http_proxy_val"
 add_entry NO_PROXY "$no_proxy_val"
 add_entry no_proxy "$no_proxy_val"
+# Desktop popups from notify.sh: opt-in, so absent means off.
+add_entry AIXLPER_NOTIFY "$notify_val"
+add_entry AIXLPER_NOTIFY_EVENTS "$notify_events_val"
 
 ENV_BLOCK=""
 for i in "${!ENTRY_KEYS[@]}"; do
