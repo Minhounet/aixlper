@@ -51,6 +51,22 @@ updates itself, but ships every skill, Claude-only ones included. Use one or the
 
 > Not yet checked against a live Gemini CLI install. If it fails, please open an issue.
 
+## Plugins (Claude Code)
+
+| Plugin | What it does |
+|---|---|
+| [`court-notify`](plugins/court-notify/notify.sh) | Desktop popup when Claude needs you (**🦔 NOT SO FAST!**) or has finished (**⚖️ Court adjourned.**). Windows toast (from WSL or native), macOS, `notify-send`, or a terminal bell. |
+
+```
+/plugin marketplace add Minhounet/aixlper
+/plugin install court-notify@aixlper
+```
+
+On when installed; `/plugin disable court-notify` turns it off. Settings
+(`AIXLPER_NOTIFY=off` to mute, `AIXLPER_NO_COURT=1` for plain titles, ...):
+`bash <plugin dir>/notify.sh --help`. Windows' Do not disturb hides the toasts.
+Native Windows (Claude started from PowerShell) is not tested yet.
+
 ## Quick start
 
 1. Install for the client you use (above).

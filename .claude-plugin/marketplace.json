@@ -1,0 +1,16 @@
+{
+  "name": "aixlper",
+  "owner": {
+    "name": "Minhounet"
+  },
+  "metadata": {
+    "description": "Claude Code plugins from aixlper. Skills install with scripts/install.sh."
+  },
+  "plugins": [
+    {
+      "name": "court-notify",
+      "source": "./plugins/court-notify",
+      "description": "Ace Attorney style desktop popup when Claude needs you or has finished."
+    }
+  ]
+}

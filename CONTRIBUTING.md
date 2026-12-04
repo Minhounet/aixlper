@@ -47,10 +47,7 @@ This is the repo author's own machine
 setup — global `CLAUDE.md` (plus the `java.md` / `nuxeo.md` it imports), the
 `litellm-budget.py` script that backs the statusline/session-start budget
 display, `court-session.sh` (a `SessionStart` hook listing the project's open
-`saiban-orchestrator` cases; `AIXLPER_NO_COURT=1` silences it), `notify.sh` (a
-`Notification`/`Stop` hook: a desktop popup in court style when Claude needs
-you or has finished; off unless `AIXLPER_NOTIFY=auto` is set in
-`~/.claude/aixlper.env`, see `notify.sh --help`), and a generated
+`saiban-orchestrator` cases; `AIXLPER_NO_COURT=1` silences it), and a generated
 `settings.json` wiring them in:
 
 ```bash

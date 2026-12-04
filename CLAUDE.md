@@ -173,7 +173,6 @@ skills/<skill-name>/evals/        # claude plugin eval cases for the skill
 global/                           # author's global ~/.claude config
 global/litellm-budget.py          # statusline + SessionStart-hook budget script
 global/court-session.sh           # SessionStart hook: the judge lists open saiban-orchestrator cases
-global/notify.sh                  # Notification/Stop hook: opt-in desktop popup (AIXLPER_NOTIFY)
 global/cycle-cost.py              # tokens + $ of one implementation cycle, from the transcript
 global/settings.template.json     # public-safe; secrets injected at install
 global/agents/                    # Claude Code agents: source of truth (saiban-orchestrator Claude-only; the 4 helpers are also ported)
@@ -182,6 +181,9 @@ scripts/gemini_agents.py          # generates agents/ from global/agents/ (--che
 scripts/install-gemini.sh         # Gemini CLI installer: skills (minus gemini-exclude.txt) + agents
 scripts/gemini-exclude.txt        # Claude-only skills install-gemini.sh skips (checked by make validate)
 scripts/retired-names.txt         # names a rename retired; the installers (install-gemini.sh too) remove them
+
+plugins/court-notify/             # Claude Code plugin: court-style desktop popup (Notification/Stop hooks)
+.claude-plugin/marketplace.json   # makes this repo a plugin marketplace (court-notify only, so far)
 
 docs/design-log.md                # session-by-session history for active-work skills
 evals/                            # cross-skill evals (scripts/eval_skill_chain.sh, make eval-chain)
@@ -294,9 +296,12 @@ grader, not as confirmation the skill is right.
 
 Skills are packaged for install/update via each client's native mechanism,
 both sourced from this same repo:
-- **Claude Code**: a plugin marketplace (`.claude-plugin/marketplace.json`
-  + `plugin.json`), added with `/plugin marketplace add <repo-url>` and
-  updated via the marketplace/plugin update flow.
+- **Claude Code**: skills through `scripts/install.sh` (curl one-liner or
+  from a clone, `--link` on a development machine). The repo is also a plugin
+  marketplace (`.claude-plugin/marketplace.json`), added with
+  `/plugin marketplace add Minhounet/aixlper`; it lists only `court-notify`
+  so far (a hooks-only plugin, shareable without the author's global config).
+  The skills are not in it yet.
 - **Gemini CLI**: `scripts/install-gemini.sh` (curl one-liner or from a
   clone) copies `skills/` minus `scripts/gemini-exclude.txt` into
   `~/.gemini/skills/`, and `agents/` into `~/.gemini/agents/`. The
@@ -350,10 +355,7 @@ and the `java.md` / `nuxeo.md` it `@`-imports, `litellm-budget.py` (the script
 `settings.template.json` wires into `statusLine` and the `SessionStart` hook
 for the gateway budget display), `court-session.sh` (a second `SessionStart`
 hook: opens the court with the project's open `docs/decisions/` cases; the
-verdict stays in the `saiban-orchestrator` skill), `notify.sh` (`Notification`
-and `Stop` hook: a court-style desktop popup when Claude needs the author or
-has finished, the notifier picked per platform; off unless `AIXLPER_NOTIFY` is
-set), `cycle-cost.py` (run by hand after an
+verdict stays in the `saiban-orchestrator` skill), `cycle-cost.py` (run by hand after an
 implement/fix cycle: reads the session transcript and prices it — see
 `docs/design-log.md`), `agents/` (user-level agents such as `saiban-orchestrator`, started
 per session with `claude --agent saiban-orchestrator`), and `settings.template.json` itself.

@@ -3,11 +3,12 @@
 # you (a permission to grant, input awaited) or has finished its answer, so
 # you can do something else while it works.
 #
-# Off unless you turn it on: not everyone wants popups.
+# Shipped as the court-notify plugin: installing it turns it on, and
+# /plugin disable court-notify turns it off again.
 #
-#   AIXLPER_NOTIFY         off (default, also when unset), auto (pick the
-#                          notifier for this machine), or force one of:
-#                          wsl, macos, linux, bell.
+#   AIXLPER_NOTIFY         auto (default: pick the notifier for this machine),
+#                          off (mute without uninstalling), or force one of:
+#                          windows (wsl is the same), macos, linux, bell.
 #   AIXLPER_NOTIFY_EVENTS  Which hook events notify, comma or space separated.
 #                          Default: Notification,Stop.
 #
@@ -15,16 +16,17 @@
 # needs you, "Court adjourned." when it has finished. AIXLPER_NO_COURT=1 (the
 # switch that also silences court-session.sh) gives plain titles instead.
 #
-# Set them in ~/.claude/aixlper.env and re-run scripts/install-global.sh (they
-# land in settings.json's env), or export them in your shell.
+# Set them in the "env" block of ~/.claude/settings.json (the hook sees it), or
+# export them in the shell that starts claude.
 #
 # auto picks, in order:
-#   wsl    WSL: a Windows toast through powershell.exe (the BurntToast module
-#          when installed, otherwise the native WinRT toast, nothing to
-#          install). Windows' Do not disturb holds every toast back.
-#   macos  osascript "display notification".
-#   linux  notify-send, when a graphical session is there.
-#   bell   none of the above: a terminal bell, when a terminal is reachable.
+#   windows  WSL, or Claude started from PowerShell/cmd (its hooks run in Git
+#            Bash): a Windows toast through powershell.exe (the BurntToast
+#            module when installed, otherwise the native WinRT toast, nothing
+#            to install). Windows' Do not disturb holds every toast back.
+#   macos    osascript "display notification".
+#   linux    notify-send, when a graphical session is there.
+#   bell     none of the above: a terminal bell, when a terminal is reachable.
 #
 # Usage, besides being run as a hook:
 #   notify.sh --test    Send a test popup (auto when AIXLPER_NOTIFY is off).
@@ -32,7 +34,7 @@
 #   notify.sh --help    This text.
 #
 # Never blocks Claude: the popup runs detached, and a missing notifier is a
-# silent no-op. Pure bash + sed: no jq, as for the rest of global/.
+# silent no-op. Pure bash + sed, no jq: it must run in a bare Git Bash too.
 set -uo pipefail
 
 usage() { sed -n '2,/^set -uo pipefail/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
@@ -41,8 +43,13 @@ is_wsl() {
   [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null
 }
 
+is_windows() {
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) return 0 ;; esac
+  is_wsl
+}
+
 detect() {
-  if is_wsl && command -v powershell.exe >/dev/null 2>&1; then echo wsl
+  if is_windows && command -v powershell.exe >/dev/null 2>&1; then echo windows
   elif [ "$(uname -s)" = Darwin ] && command -v osascript >/dev/null 2>&1; then echo macos
   elif command -v notify-send >/dev/null 2>&1 \
        && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then echo linux
@@ -53,15 +60,23 @@ detect() {
 backend_for() {
   case "$1" in
     auto|on|1|true|yes) detect ;;
-    wsl|macos|linux|bell) echo "$1" ;;
+    wsl|windows) echo windows ;;
+    macos|linux|bell) echo "$1" ;;
     *) echo off ;;
   esac
 }
 
 # Detached and fully redirected: the hook returns at once, the popup lives on.
-detach() { (setsid "$@" </dev/null >/dev/null 2>&1 &) ; }
+# Git Bash has no setsid; a plain background job is enough there.
+detach() {
+  if command -v setsid >/dev/null 2>&1; then
+    (setsid "$@" </dev/null >/dev/null 2>&1 &)
+  else
+    ("$@" </dev/null >/dev/null 2>&1 &)
+  fi
+}
 
-notify_wsl() {
+notify_windows() {
   # Title and message reach PowerShell base64-encoded, never spliced in as text:
   # the base64 alphabet has no quote, so a message can't break or inject code,
   # and the command line stays ASCII. WSLENV would be cleaner but some distros
@@ -108,9 +123,9 @@ json_field() {
 
 case "${1:-}" in
   -h|--help) usage; exit 0 ;;
-  --which) backend_for "${AIXLPER_NOTIFY:-off}"; exit 0 ;;
+  --which) backend_for "${AIXLPER_NOTIFY:-auto}"; exit 0 ;;
   --test)
-    b="$(backend_for "${AIXLPER_NOTIFY:-off}")"
+    b="$(backend_for "${AIXLPER_NOTIFY:-auto}")"
     [ "$b" = off ] && b="$(detect)"
     echo "notifier: $b"
     send "$b" "🦔 HOLD IT!" "Test notification from notify.sh"
@@ -119,7 +134,7 @@ case "${1:-}" in
   *) echo "error: unknown argument: $1 (see --help)" >&2; exit 1 ;;
 esac
 
-backend="$(backend_for "${AIXLPER_NOTIFY:-off}")"
+backend="$(backend_for "${AIXLPER_NOTIFY:-auto}")"
 [ "$backend" = off ] && exit 0
 
 input="$(cat 2>/dev/null || true)"

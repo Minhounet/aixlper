@@ -61,15 +61,14 @@ DRY_RUN=0
 # litellm-budget.py is the
 # statusLine/SessionStart-hook script settings.template.json wires in below;
 # court-session.sh is the SessionStart hook that opens the court (the open
-# saiban-orchestrator cases); notify.sh is the Notification/Stop hook that
-# pops up a desktop toast (off unless AIXLPER_NOTIFY is set); cycle-cost.py is run by hand to price an
+# saiban-orchestrator cases); cycle-cost.py is run by hand to price an
 # implementation cycle. The scripts need
 # their executable bit preserved, which the copy loop below handles
 # for any file in this list, not just this one.
 # agents/*.md land in ~/.claude/agents/, which makes them available in
 # every project without being the default anywhere. They are found by glob
 # once the source is known (below), so a new agent can't be forgotten here.
-CONFIG_FILES=(CLAUDE.md java.md nuxeo.md litellm-budget.py court-session.sh notify.sh cycle-cost.py)
+CONFIG_FILES=(CLAUDE.md java.md nuxeo.md litellm-budget.py court-session.sh cycle-cost.py)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -181,7 +180,7 @@ add_entry http_proxy "$http_proxy_val"
 add_entry https_proxy "$http_proxy_val"
 add_entry NO_PROXY "$no_proxy_val"
 add_entry no_proxy "$no_proxy_val"
-# Desktop popups from notify.sh: opt-in, so absent means off.
+# Settings for the court-notify plugin's popup; absent means its defaults.
 add_entry AIXLPER_NOTIFY "$notify_val"
 add_entry AIXLPER_NOTIFY_EVENTS "$notify_events_val"
 
