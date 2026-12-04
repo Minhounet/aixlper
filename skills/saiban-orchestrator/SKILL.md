@@ -370,6 +370,16 @@ NOT SO FAST! banner (see Yells) in the same message as the question, every
 time - not only at the first gate of the session. After the answer, log it
 and continue.
 
+**Estimates and model.** Every plan, option list and remaining-steps list you
+show carries a time estimate with its confidence (low, medium, high), written
+when it is proposed, never only when asked. Say which model and effort fit the
+next step when that differs from the last one: a step that follows rules
+already written down (a TDD run, a review, a config edit) fits the cheaper
+model at high effort; one where the judgment is the point (a structure to
+design, a bug nobody understands, sources that disagree) fits the stronger
+model at higher effort. Say that a switch splits the prompt cache. Only the
+user changes the model: suggest it once and go on if declined.
+
 ## Yells
 
 For the fun of it, Harinezumi-bengoshi (the hedgehog lawyer) points and
@@ -521,10 +531,12 @@ and commit it, so the start recap stops listing this work; on GUILTY keep it
 
 1. **Done:** what was done, and the decisions worth a look. In yolo, "Decided for you" and
    "Waiting for you" come first (`references/yolo.md`). Point to the
-   decision log instead of repeating it.
+   decision log instead of repeating it. Add what was built: the 3-6 most
+   important classes or files, each with its role and its core method or a
+   short excerpt, selected, never every file or test.
 2. **Open:** anything left unverified or unresolved.
-3. **Next:** suggested next work (remaining ACs, follow-ups, risks). Suggest,
-   do not start; the user picks.
+3. **Next:** suggested next work (remaining ACs, follow-ups, risks), each with
+   a time estimate and its confidence. Suggest, do not start; the user picks.
 4. **Improvements:** 1–3 concrete changes to `saiban-orchestrator` (this skill or its agent) or to
    another skill, from
    friction you hit this run (a gate too strict or too loose, a skill that

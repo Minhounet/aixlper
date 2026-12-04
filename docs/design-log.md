@@ -4857,3 +4857,15 @@ votes over answers that met the grader; the grader left open whether the
 test's own name ("usesInjectedClock") counts as a hint. Clarified, then
 both versions re-run with the same grader: 1.00 after, 0.96 before, 0.00
 without the skill. Details in `skills/saiban-orchestrator/evals/README.md`.
+
+## `saiban-orchestrator`: estimates with confidence, "what was built" in the final report, model suggestion
+
+Asked by the author after a long session on a ticket spanning two repositories, in three messages: he had to ask "how much time" in the middle of a run; at the end he wanted the key classes and methods rather than a list of commits; and he asked whether to use the stronger or the cheaper model for the next step. Evidence: his own requests in that session (observed, not proven; no eval case covers any of the three).
+
+Changes in `SKILL.md`, 33.5 → 34.4KB (the file was already past the ~20KB audit line; the three rules are short and each stays beside the gate or report it governs, so none moved to a reference):
+
+- "Gates", after "To ask": every plan, option list and remaining-steps list carries a time estimate with its confidence, written when proposed.
+- Same paragraph: say which model and effort fit the next step when that differs from the last (rule-following steps: cheaper model, high effort; judgment-heavy steps: stronger model, higher effort), say that a switch splits the prompt cache, suggest once, only the user switches. The effort rule of thumb is the author's own, already in his global instructions.
+- "Finish": "Done" adds what was built (3-6 most important classes or files, role and core method or short excerpt, selected); "Next" items carry an estimate and confidence.
+
+Not changed: the agent shell (it restates nothing), the helper agents' pinned model.
