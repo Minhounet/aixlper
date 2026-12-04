@@ -20,7 +20,8 @@
 #
 # auto picks, in order:
 #   wsl    WSL: a Windows toast through powershell.exe (the BurntToast module
-#          when installed, otherwise a tray balloon, nothing to install).
+#          when installed, otherwise the native WinRT toast, nothing to
+#          install). Windows' Do not disturb holds every toast back.
 #   macos  osascript "display notification".
 #   linux  notify-send, when a graphical session is there.
 #   bell   none of the above: a terminal bell, when a terminal is reachable.
@@ -64,7 +65,9 @@ notify_wsl() {
   # Title and message reach PowerShell base64-encoded, never spliced in as text:
   # the base64 alphabet has no quote, so a message can't break or inject code,
   # and the command line stays ASCII. WSLENV would be cleaner but some distros
-  # (podman-machine) don't pass it through.
+  # (podman-machine) don't pass it through. The text goes in as XML text
+  # nodes, not into the XML string, so a "<" or "&" in it stays plain text.
+  # The legacy tray balloon (Windows Forms) was dropped: Windows 11 may hide it.
   local t m ps
   t="$(printf '%s' "$1" | base64 | tr -d '\n')"
   m="$(printf '%s' "$2" | base64 | tr -d '\n')"
@@ -73,10 +76,15 @@ notify_wsl() {
 "'if (Get-Module -ListAvailable BurntToast) {
   Import-Module BurntToast; New-BurntToastNotification -Text $t,$m
 } else {
-  Add-Type -AssemblyName System.Windows.Forms
-  $n=New-Object System.Windows.Forms.NotifyIcon
-  $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true
-  $n.ShowBalloonTip(5000,$t,$m,"Info"); Start-Sleep -Seconds 6; $n.Dispose()
+  $id="{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe"
+  $N=[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]
+  [Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom.XmlDocument,ContentType=WindowsRuntime] > $null
+  $x=New-Object Windows.Data.Xml.Dom.XmlDocument
+  $x.LoadXml("<toast><visual><binding template=""ToastGeneric""><text/><text/></binding></visual></toast>")
+  $e=$x.GetElementsByTagName("text")
+  $e.Item(0).AppendChild($x.CreateTextNode($t)) > $null
+  $e.Item(1).AppendChild($x.CreateTextNode($m)) > $null
+  $N::CreateToastNotifier($id).Show([Windows.UI.Notifications.ToastNotification]::new($x))
 }'
   detach powershell.exe -NoProfile -NonInteractive -Command "$ps"
 }
