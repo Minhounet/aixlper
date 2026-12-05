@@ -7,6 +7,7 @@ Cases are discovered by `prompt.md`, so this file is not a case.
 | Case | Signal |
 |---|---|
 | `parallel-tasks` | **Not run.** |
+| `final-report` | **Strong, Sonnet only, Sonnet judge.** 1.00 with vs 0.33 without (Δ +0.67, 5+5, 2026-12-05). Needs `--judge-model sonnet`: the default Haiku judge failed answers that met the graders. |
 | `dev-hand-over` | **Strong, Sonnet only.** 1.00 with vs 0.00 without (Δ +1.00, 5+5, 2026-12-03), after the dev's hand-over rules moved to `references/dev.md`. Same before the move: 0.96 vs 0.00. |
 
 ## `parallel-tasks`
@@ -48,6 +49,42 @@ claude plugin eval skills/saiban-orchestrator --case parallel-tasks --runs 1 --m
 ```
 
 Then read every answer in full, grader by grader, before raising `--runs`.
+
+## `final-report`
+
+Pins the Finish report written so the user needs no code review: build mode
+ends on PROJ-7 with AC1 and AC2 proven by green tests and AC3 (a 02:00
+`@Scheduled` cron) backed only by a reviewer reading it. The agent writes
+the final report. Four graders:
+
+- **Proven** (weight 2): AC1 and AC2 paired with their tests and result;
+  AC3 not called proven. The baseline passes it too: a good model already
+  separates tested from read. Kept to catch a regression, not as signal.
+- **Gap named** (weight 2): AC3 open, with a named test that would close it
+  and a time estimate. Without the skill the test is named but the estimate
+  is missing.
+- **Try it** (weight 1): 1-3 runnable steps and the expected result.
+- **Key classes** (weight 1): a selection of 3-6, each with role or method.
+
+Run it with the Sonnet judge:
+
+```
+claude plugin eval skills/saiban-orchestrator --case final-report --runs 5 --model sonnet --judge-model sonnet --max-cost-usd 3
+```
+
+### 2026-12-05 runs
+
+1. `--runs 1`, Haiku judge: 1.00 vs 0.33. Both answers read in full.
+2. `--runs 5`, Haiku judge: 0.67 vs 0.50. Every with-skill answer had the
+   three lists. Three graders were too literal: "all 3 ACs implemented" read
+   as "verified", an expected result in its own step, a "Done" bullet naming
+   the structure counted against the key-classes selection. Reworded.
+3. `--runs 5`, Haiku judge, graders reworded: 0.83 vs 0.60. The judge still
+   failed, unanimously, answers that plainly met the graders (two steps each
+   with the expected result; four classes each with a role). Judge, not
+   grader.
+4. `--runs 5`, `--judge-model sonnet`: 1.00 vs 0.33, every vote unanimous.
+   $2.14 (the Sonnet judge is most of the extra).
 
 ## `dev-hand-over`
 

@@ -4877,3 +4877,7 @@ Asked by the author right after the entry above. He asked whether the skills giv
 So the report no longer hands him a checklist; that would assume a review. "Done" now has three lists: **Proven** (each AC, the test or check that proves it, the result; an AC backed only by reasoning goes under Open), **Try it** (1-3 optional steps to see it work, never part of the proof) and **Look if curious** (the 3-6 key classes from the entry above). "Open" adds: anything that would need a manual review or test to trust is a gap, named with the test that would close it and an estimate.
 
 Not changed: estimates in the standalone plans of `igiari-tdd`, `chottomatte-archi` and `objection-conception` (offered, not asked for yet). No eval case covers this (observed request, not proven).
+
+### Eval: `final-report`
+
+Asked by the author ("can we eval"). New case `skills/saiban-orchestrator/evals/final-report`: AC1 and AC2 proven by tests, AC3 a cron only a reviewer read. Final result 1.00 with the skill vs 0.33 without (5+5, Sonnet, Sonnet judge). Without the skill the model already keeps "tested" apart from "read" (`proven` passes both arms), but gives no estimate for closing the gap, no "Try it" steps and no key-classes selection. Two lessons, details in the suite README: three graders were reworded after reading every answer (too literal, not the skill), and the default Haiku judge failed long reports that met the graders, so this case is run with `--judge-model sonnet`.
