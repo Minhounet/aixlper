@@ -4869,3 +4869,11 @@ Changes in `SKILL.md`, 33.5 → 34.4KB (the file was already past the ~20KB audi
 - "Finish": "Done" adds what was built (3-6 most important classes or files, role and core method or short excerpt, selected); "Next" items carry an estimate and confidence.
 
 Not changed: the agent shell (it restates nothing), the helper agents' pinned model.
+
+## `saiban-orchestrator`: a final report made so the code needs no review
+
+Asked by the author right after the entry above. He asked whether the skills give estimates and name the methods or classes to check after implementation, then added "what to test", and said what he wants: code that no longer needs review because it is exactly what he asked for, with a look now and then only out of curiosity.
+
+So the report no longer hands him a checklist; that would assume a review. "Done" now has three lists: **Proven** (each AC, the test or check that proves it, the result; an AC backed only by reasoning goes under Open), **Try it** (1-3 optional steps to see it work, never part of the proof) and **Look if curious** (the 3-6 key classes from the entry above). "Open" adds: anything that would need a manual review or test to trust is a gap, named with the test that would close it and an estimate.
+
+Not changed: estimates in the standalone plans of `igiari-tdd`, `chottomatte-archi` and `objection-conception` (offered, not asked for yet). No eval case covers this (observed request, not proven).

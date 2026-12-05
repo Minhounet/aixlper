@@ -531,10 +531,21 @@ and commit it, so the start recap stops listing this work; on GUILTY keep it
 
 1. **Done:** what was done, and the decisions worth a look. In yolo, "Decided for you" and
    "Waiting for you" come first (`references/yolo.md`). Point to the
-   decision log instead of repeating it. Add what was built: the 3-6 most
-   important classes or files, each with its role and its core method or a
-   short excerpt, selected, never every file or test.
-2. **Open:** anything left unverified or unresolved.
+   decision log instead of repeating it. The user does not review the code:
+   the report shows why no review is needed, in three short lists.
+   - **Proven:** each AC, the test or check that proves it, and its result
+     (taken from `acceptance.md`'s evidence when it exists). An AC backed
+     only by reasoning or by reading the code is not proven: it goes under
+     Open.
+   - **Try it:** 1-3 steps the user can run to see it work, each a command,
+     URL or input and the expected result. Optional for the user, so never
+     a step the proof depends on.
+   - **Look if curious:** the 3-6 most important classes or files, each with
+     its role and its core method or a short excerpt, selected, never every
+     file or test.
+2. **Open:** anything left unverified or unresolved. Anything the user would
+   have to review or test by hand to trust it is a gap: name the test or
+   check that would close it, with a time estimate.
 3. **Next:** suggested next work (remaining ACs, follow-ups, risks), each with
    a time estimate and its confidence. Suggest, do not start; the user picks.
 4. **Improvements:** 1–3 concrete changes to `saiban-orchestrator` (this skill or its agent) or to
