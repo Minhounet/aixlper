@@ -4881,3 +4881,22 @@ Not changed: estimates in the standalone plans of `igiari-tdd`, `chottomatte-arc
 ### Eval: `final-report`
 
 Asked by the author ("can we eval"). New case `skills/saiban-orchestrator/evals/final-report`: AC1 and AC2 proven by tests, AC3 a cron only a reviewer read. Final result 1.00 with the skill vs 0.33 without (5+5, Sonnet, Sonnet judge). Without the skill the model already keeps "tested" apart from "read" (`proven` passes both arms), but gives no estimate for closing the gap, no "Try it" steps and no key-classes selection. Two lessons, details in the suite README: three graders were reworded after reading every answer (too literal, not the skill), and the default Haiku judge failed long reports that met the graders, so this case is run with `--judge-model sonnet`.
+
+## `shoko-playwright`: readiness ACs, running without a browser tool
+
+Asked by the author after a front-end fix whose acceptance was "show everything at the same time, once everything is really ready". The first proof measured speed, flicker and which part showed first; he had to say that completeness, not speed, was the point.
+
+Changes in `SKILL.md`:
+
+- "Checks that don't lie": a rule for "appears all at once, when ready" ACs. Record the visible text and the layout shift at first appearance and again after a look-back window, compare them over enough reloads and under a throttled CPU; the look-back is a measurement window, not a wait; quoted figures are recomputed from the raw data, percentiles named exactly, 0 out of N stated as an upper bound.
+- "Running it": how to run when no browser tool or MCP is available (a Node script on a supported Node version, headless, credentials from the environment) and how to preselect an environment or tenant through stored state in `addInitScript`.
+
+Observed in one codebase (one Angular page), not proven.
+
+## `igiari-tdd`: tests that cannot see the cap or the leak
+
+Same session, from two steps that had to be redone: a cap test whose stimulus stopped before the cap passed on arrival, and a guard on an observer asserted the state of a closed subscriber, which hides the leak.
+
+Change in `SKILL.md`, in the "passes on write" paragraph: a cap, timeout or timer test keeps its stimulus past the limit; a release test spies on the release call instead of reading the resource's state; a red or green redone after its commit is a decided deviation to log.
+
+Observed in one codebase, not proven; a debounce or cap kata with a mutation check would prove it.

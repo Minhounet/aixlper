@@ -334,7 +334,12 @@ red, so it drives nothing and proves nothing. Fix that in this order:
 
 Found only mid-run, a test that would pass on write is a decided deviation:
 apply the same order and log it, unless it is the only test proving an
-acceptance criterion, which is a stop.
+acceptance criterion, which is a stop. A test of a cap, timeout or timer
+keeps its stimulus running past the limit (a test whose input ends earlier
+proves nothing about the cap). A test of a release (unsubscribe, close,
+disconnect) asserts that the release call was made (spy on it), not the
+state of the resource, which a closed resource hides. A red or green redone
+after its commit is a decided deviation: log it.
 
 **Failures are shaped at plan time, not mid-cycle.** Write a planned
 failure case the "Code style" way below: a known business failure is

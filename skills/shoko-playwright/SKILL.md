@@ -94,6 +94,14 @@ pass means the AC holds:
   also skips an element marked hidden from assistive technology that is
   still drawn on screen: if such an element could be the one the AC is
   about, check the visible text too.
+- **"Appears all at once, when ready" ACs:** a count of elements or a time
+  to display does not prove it. Record the page's visible text (and layout
+  shift) at the moment it first appears, and again after a fixed look-back
+  window; the AC holds only if they match, over enough reloads and under a
+  throttled CPU too. The look-back is a measurement window, not a wait: say
+  so in the script. Quote each figure by recomputing it from the raw data
+  file, name the percentile exactly, and state that 0 out of N is an upper
+  bound, not zero.
 - **Assert the outcome the AC states, not a side detail.** If the AC says
   "the document appears in the list", check the list, not a toast that
   says "saved".
@@ -155,6 +163,14 @@ npx playwright test <spec-file> --grep "AC2" --reporter=line --trace retain-on-f
 Run the whole relevant suite once at the end, before reporting. Quote the
 result line and the failing assertion when there is one, not the full
 log.
+
+No browser tool or MCP available: run Playwright as a Node script, with a
+Node version Playwright supports (check `node -v`; use the one a version
+manager provides), headless, credentials from environment variables, the
+script kept next to the evidence. When the app asks something before the
+page you want (an environment or tenant selector), set the stored choice
+(`localStorage`, a cookie) in `addInitScript` instead of clicking through
+it every load.
 
 ## Token self-audit
 
