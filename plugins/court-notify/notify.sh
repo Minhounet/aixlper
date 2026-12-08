@@ -100,7 +100,9 @@ notify_windows() {
   ic="$(printf '%s' "$icon" | base64 | tr -d '\n')"
   ps="\$d={param(\$s)[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\$s))}
 \$t=& \$d '$t'; \$m=& \$d '$m'; \$i=& \$d '$ic'
-"'if (Get-Module -ListAvailable BurntToast) {
+"'# A toast cannot load an image from a \\wsl.localhost share: copy it to the Windows temp folder first.
+if ($i -and $i.StartsWith("\\")) { $c=Join-Path $env:TEMP "court-notify-icon.png"; Copy-Item -LiteralPath $i -Destination $c -Force; $i=$c }
+if (Get-Module -ListAvailable BurntToast) {
   Import-Module BurntToast
   if ($i -and (Test-Path -LiteralPath $i)) { New-BurntToastNotification -Text $t,$m -AppLogo $i } else { New-BurntToastNotification -Text $t,$m }
 } else {
