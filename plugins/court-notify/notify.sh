@@ -11,6 +11,9 @@
 #                          windows (wsl is the same), macos, linux, bell.
 #   AIXLPER_NOTIFY_EVENTS  Which hook events notify, comma or space separated.
 #                          Default: Notification,Stop.
+#   AIXLPER_NOTIFY_ICON    Image shown next to the text (Windows toast only), a
+#                          PNG or JPG path (~/ expanded). Default: the plugin's own
+#                          assets/objection.png. "off" for no image.
 #
 # Court style, like the saiban-orchestrator yells: "NOT SO FAST!" when Claude
 # needs you, "Court adjourned." when it has finished. AIXLPER_NO_COURT=1 (the
@@ -83,19 +86,34 @@ notify_windows() {
   # (podman-machine) don't pass it through. The text goes in as XML text
   # nodes, not into the XML string, so a "<" or "&" in it stays plain text.
   # The legacy tray balloon (Windows Forms) was dropped: Windows 11 may hide it.
-  local t m ps
+  local t m ic ps icon="${AIXLPER_NOTIFY_ICON:-$(dirname "$0")/assets/objection.png}"
+  icon="${icon/#\~\//$HOME/}"
+  if [ "$icon" != off ] && [ -f "$icon" ]; then
+    if command -v wslpath >/dev/null 2>&1; then icon="$(wslpath -w "$icon")"
+    elif command -v cygpath >/dev/null 2>&1; then icon="$(cygpath -w "$icon")"
+    fi
+  else
+    icon=""
+  fi
   t="$(printf '%s' "$1" | base64 | tr -d '\n')"
   m="$(printf '%s' "$2" | base64 | tr -d '\n')"
+  ic="$(printf '%s' "$icon" | base64 | tr -d '\n')"
   ps="\$d={param(\$s)[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\$s))}
-\$t=& \$d '$t'; \$m=& \$d '$m'
+\$t=& \$d '$t'; \$m=& \$d '$m'; \$i=& \$d '$ic'
 "'if (Get-Module -ListAvailable BurntToast) {
-  Import-Module BurntToast; New-BurntToastNotification -Text $t,$m
+  Import-Module BurntToast
+  if ($i -and (Test-Path -LiteralPath $i)) { New-BurntToastNotification -Text $t,$m -AppLogo $i } else { New-BurntToastNotification -Text $t,$m }
 } else {
   $id="{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe"
   $N=[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]
   [Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom.XmlDocument,ContentType=WindowsRuntime] > $null
   $x=New-Object Windows.Data.Xml.Dom.XmlDocument
   $x.LoadXml("<toast><visual><binding template=""ToastGeneric""><text/><text/></binding></visual></toast>")
+  if ($i -and (Test-Path -LiteralPath $i)) {
+    $img=$x.CreateElement("image"); $img.SetAttribute("placement","appLogoOverride")
+    $img.SetAttribute("hint-crop","circle"); $img.SetAttribute("src",$i)
+    $x.GetElementsByTagName("binding").Item(0).AppendChild($img) > $null
+  }
   $e=$x.GetElementsByTagName("text")
   $e.Item(0).AppendChild($x.CreateTextNode($t)) > $null
   $e.Item(1).AppendChild($x.CreateTextNode($m)) > $null

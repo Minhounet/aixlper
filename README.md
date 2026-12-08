@@ -64,7 +64,8 @@ updates itself, but ships every skill, Claude-only ones included. Use one or the
 
 On when installed; `/plugin disable court-notify` turns it off. Settings
 (`AIXLPER_NOTIFY=off` to mute, `AIXLPER_NO_COURT=1` for plain titles, ...):
-`bash <plugin dir>/notify.sh --help`. Windows' Do not disturb hides the toasts.
+`bash <plugin dir>/notify.sh --help`. The Windows toast shows the plugin's `assets/objection.png`
+(`AIXLPER_NOTIFY_ICON=<path>` for another image, `off` for none). Windows' Do not disturb hides the toasts.
 Native Windows (Claude started from PowerShell) is not tested yet.
 
 ## Quick start

@@ -1,6 +1,6 @@
 {
   "name": "court-notify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Desktop popup in Ace Attorney style when Claude needs you (NOT SO FAST!) or has finished (Court adjourned.). Picks the notifier per platform: Windows toast (WSL or native), macOS, notify-send, terminal bell.",
   "author": { "name": "Minhounet" },
   "homepage": "https://github.com/Minhounet/aixlper"
