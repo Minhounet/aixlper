@@ -617,6 +617,14 @@ regular `.git` directory and errors out under a `git worktree` checkout —
 fall back to the live-checkout evidence already captured at each red and
 green step instead of the sandboxed re-run, and say so in the summary.
 
+On a non-Java project, `--test-marker` is a plain regex applied after `^\+.*`
+(write `'\bit\('`, never anchored with `^\+`), and `--test-path` and
+`--main-path` are git pathspecs: if the warning "matched zero files" prints,
+or every red says "ADDS 0 TESTS", the audit was misconfigured: fix the
+arguments and rerun it, never accept the run on a hand check alone. Name a
+step commit `refactor N` only right after `green N` (not after a guard) so
+the order check stays meaningful.
+
 The audit also lists every refactor that rewrites production lines its own
 green wrote. That list is evidence, not a verdict. Compare it with your
 "Super-green misses" count: a listed refactor that isn't in your count is

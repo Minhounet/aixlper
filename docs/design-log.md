@@ -4900,3 +4900,22 @@ Same session, from two steps that had to be redone: a cap test whose stimulus st
 Change in `SKILL.md`, in the "passes on write" paragraph: a cap, timeout or timer test keeps its stimulus past the limit; a release test spies on the release call instead of reading the resource's state; a red or green redone after its commit is a decided deviation to log.
 
 Observed in one codebase, not proven; a debounce or cap kata with a mutation check would prove it.
+
+## `saiban-orchestrator`: non-Java exception in the pipeline table, Playwright proof beyond AC checks
+
+From the same session as the entries above, found by an independent inspection. A TypeScript fix loaded the Java-only style skills in full (about 85KB) and never logged the `No skill: <language> style` entry the non-Java paragraph requires, because that exception sat 30 lines below a table row that read as unconditional. Browser probes and measurements ran without `shoko-playwright`, because the row only fired for an AC check.
+
+Changes in `SKILL.md`, in the pipeline table:
+
+- The `igiari-tdd`/`kanpeki-fp` row now reads "Code is written or changed": `igiari-tdd` always, `kanpeki-fp` only for Java with Vavr, with the pointer to "Non-Java code" and the `No skill:` log entry in the row itself. The `kaizen-refactor` row says "for Java only" at the same place.
+- The `shoko-playwright` row fires for any Playwright-driven proof or measurement (an AC check, a screen built inside build mode, or a probe or measurement the user asks for), loaded before the first script.
+
+Observed in one codebase, not proven.
+
+## `igiari-tdd`: the TDD audit on a non-Java project
+
+Same inspection. The audit printed "ADDS 0 TESTS" for every red and warned that its path arguments matched zero files; the run blamed the marker and accepted the history on a hand check, so the rule-9 and production-line checks never ran. The marker is applied after `^\+.*` by the script, so a marker anchored with `^\+` can never match.
+
+Change in `SKILL.md`, after the paragraph on "ADDS 0 TESTS": on a non-Java project the marker is a plain regex, the paths are git pathspecs, a "matched zero files" warning or all-reds "ADDS 0 TESTS" means a misconfigured audit to fix and rerun, and a refactor commit is named `refactor N` only right after `green N` so the order check stays meaningful.
+
+Observed in one codebase, not proven.

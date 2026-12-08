@@ -183,12 +183,12 @@ condition holds, in this order, within that mode.
 | Build mode: the step adds something new | `chottomatte-archi` | The structural plan, first, before any test is written |
 | Build mode with a ticket or ACs | `objection-conception` | Trace, ACs checked against the plan, the done-gate |
 | Fix mode: the cause of the bug is not known yet | `tantei-debug` | Finding where it goes wrong (bisection, logs, debugger), the investigation note, the `Found` block the fix starts from |
-| Java code is written or changed | `igiari-tdd` **and** `kanpeki-fp`, always together | One test at a time; how logic is expressed |
-| Loaded with `igiari-tdd` before the first test; applied at every REFACTOR step (say which items of its mechanical list applied, or "none"), existing code cleaned up, or an IDE inspection fires | `kaizen-refactor` | Mechanical vs. judgment-call refactors |
+| Code is written or changed | `igiari-tdd` always; `kanpeki-fp` only when the code is Java with Vavr (any other language: do not load it, follow "Non-Java code" below, and log `No skill: <language> style` in this step's decision-log entry) | One test at a time; how logic is expressed |
+| Loaded with `igiari-tdd` before the first test, for Java only (other languages: its mechanical list is not loaded; see "Non-Java code"); applied at every REFACTOR step (say which items of its mechanical list applied, or "none"), existing code cleaned up, or an IDE inspection fires | `kaizen-refactor` | Mechanical vs. judgment-call refactors |
 | End of a TDD run, or before existing tests are relied on to change existing code (a Tier 2 refactor, a fix reaching beyond its new test), when the project has a mutation tool | `yusaburi-mutation` | Survivors in scope and a verdict for each; give the list to `kenji-reviewer` with the run |
 | A bash CLI or shell helper is built | `kurae-bash` | Hardening patterns |
 | The artifact is built and run in a container | `tonosaman-deploy` | The run loop |
-| UI mode, or any mode where an AC is proven by a browser check (a screen built inside build mode counts), loaded before the first check is written | `shoko-playwright` | The check per AC, its evidence |
+| UI mode, or any mode where a browser is driven with Playwright to prove or measure behaviour (an AC check, a screen built inside build mode, or a probe or measurement the user asks for), loaded before the first script is written | `shoko-playwright` | The check per AC, its evidence |
 | Documentum DQL or API work | `mujitsu-documentum` (unverified, say so) | DQL patterns |
 | A technical question needs a sourced answer before deciding (Java, Spring, Gradle, Documentum, Nuxeo, devops, Linux) | `dev-research-doc-officielle` (from the user's account, not this repo; may show as `anthropic-skills:dev-research-doc-officielle`) | Answers backed by official docs |
 | A non-aixlper skill in the skill list fits the step, or the user names one | That skill: read `references/external-skills.md` first | Its role and conflicts |
