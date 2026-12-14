@@ -3425,6 +3425,19 @@ Two slips, both now in the skill:
 
 Side note again: `kaizen-refactor` not loaded (2 runs out of 3).
 
+### Eval case `survivor-verdicts`, 2026-12-14: the baseline already knows
+
+Asked by the author whether the skill's tokens buy anything. A first eval
+case: end of a TDD run, PIT run over the whole module, three traps (a
+boundary survivor the AC asks for, an unrequested branch whose survivor is
+genuinely equivalent, survivors in a class the run didn't touch). Sonnet,
+1+1 run, $0.36: with 1.00, without 0.80. The baseline gave all three
+verdicts right on its own (read in full, not lenient); it only missed the
+`guard 2` name and the mandatory audit re-run, both `igiari-tdd`
+conventions. On Sonnet, the skill's verdict rules are not shown to add
+anything yet. Details and ideas for a harder case:
+`skills/yusaburi-mutation/evals/README.md`.
+
 ## shoko-playwright: native/OS-rendered UI can't be proven by a DOM check
 
 `saiban-orchestrator` improve mode run on real `saiban-orchestrator` UI-mode
