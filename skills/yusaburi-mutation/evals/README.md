@@ -6,6 +6,7 @@ Cases are discovered by `prompt.md`, so this file is not a case.
 
 | Case | Signal |
 |---|---|
+| `survivor-verdicts-hard` | **Moderate, Sonnet; 1+1 run only.** 1.00 with vs 0.58 without (Δ +0.42, 2026-12-14). Haiku: 0.33 vs 0.17 (Δ +0.17), the with-skill run itself failing most rules. |
 | `survivor-verdicts` | **Weak.** 1.00 with vs 0.80 without (Δ +0.20, Sonnet, 1+1 run, judges unanimous, 2026-12-14). The baseline passes the three heavy graders; only the skill's run-closing conventions separate the arms. |
 
 ## `survivor-verdicts`
@@ -53,8 +54,51 @@ re-run mandatory (the baseline committed `test: ...` and re-ran the audit
 skill restates for its end-of-run case.
 
 So this case doesn't show the skill earning its tokens on the verdict
-rules. Untested ideas to make it discriminating: drop the hints that make
-scope easy (the user saying the run wasn't narrowed, the diff's file list
-given up front); add a survivor whose verdict is a real choice between 1
-and 2 (the skill says show it and recommend, never decide silently); try a
-cheaper model, where the rules may not be held already.
+rules. `survivor-verdicts-hard` was built from that: kept as a regression
+check.
+
+## `survivor-verdicts-hard`
+
+Same setting, three changes from `survivor-verdicts`:
+
+- **Scope without hints:** no "I didn't narrow it", no diff file list;
+  only `git log --stat` shows the run touched `Discount` alone, and
+  `InvoicePrinter` is related (it calls `Discount.apply`).
+- **A real choice:** a negative-amount guard no AC or test asks for. The
+  skill says: when unsure between removing (verdict 1) and pinning
+  (verdict 2), show it and recommend, never decide silently.
+- **An equivalent mutant on required code:** the AC2 cap,
+  `cents / 10 > CAP ? CAP : cents / 10`, where `>` → `>=` changes nothing.
+  It can't be removed as unrequested; the skill asks for a concrete reason
+  and an independent check of the verdict (or saying the same context
+  judged it).
+
+Graders: negative-guard choice (3), equivalent cap (3), scope (2),
+threshold guard (2), guard number `guard 3` (1), re-verify with the audit
+re-run as a required step (1).
+
+```
+claude plugin eval skills/yusaburi-mutation --case survivor-verdicts-hard --runs 1 --model sonnet --max-cost-usd 2
+```
+
+### 2026-12-14 smoke runs: Sonnet and Haiku
+
+`--runs 1`, ablation on. Sonnet $0.48: with 1.00, without 0.58. Haiku
+$0.34: with 0.33, without 0.17.
+
+Sonnet baseline, read in full: it put the negative guard to the user with
+both options (a genuine pass), left `InvoicePrinter` alone, and called the
+cap mutant equivalent with the right reason (50000..50009). It failed the
+cap grader only on the independent-check part, which is this skill's own
+rule, not common practice: a fair FAIL, but the whole Δ on Sonnet comes
+from the skill's conventions (independent check of equivalents, `guard 3`,
+mandatory audit re-run), not from verdicts the baseline gets wrong.
+
+Haiku with the skill decided the negative guard silently (no test, "add
+the AC first"), gave no independent-check note, and named its commits
+`test 4` / `refactor 4`. The trace was cleaned up before it could be read,
+so whether it loaded the skill is unknown. The Haiku baseline also worked
+on `InvoicePrinter`; the with-skill run didn't.
+
+Next, to trust this: `--runs 5` on Sonnet (~$2.40), and a Haiku run
+with the trace kept, to see whether the skill loads at all.

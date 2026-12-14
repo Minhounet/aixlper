@@ -3438,6 +3438,17 @@ conventions. On Sonnet, the skill's verdict rules are not shown to add
 anything yet. Details and ideas for a harder case:
 `skills/yusaburi-mutation/evals/README.md`.
 
+### Eval case `survivor-verdicts-hard`, 2026-12-14
+
+Built from the first case's lesson: scope hints removed, a negative-amount
+guard no AC asks for (a real remove-or-pin choice, to be put to the user),
+and a genuinely equivalent mutant on the AC2 cap (needs a reason and an
+independent check). Sonnet 1+1: with 1.00, without 0.58; the baseline
+handled the choice and the scope itself and gave the right equivalence
+reason, losing only on the skill's own conventions. Haiku 1+1: 0.33 vs
+0.17, the with-skill run failing the choice and the conventions too (skill
+load unverified, trace gone). Not yet run at `--runs 5`.
+
 ## shoko-playwright: native/OS-rendered UI can't be proven by a DOM check
 
 `saiban-orchestrator` improve mode run on real `saiban-orchestrator` UI-mode
