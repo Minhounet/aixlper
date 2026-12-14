@@ -3447,7 +3447,10 @@ independent check). Sonnet 1+1: with 1.00, without 0.58; the baseline
 handled the choice and the scope itself and gave the right equivalence
 reason, losing only on the skill's own conventions. Haiku 1+1: 0.33 vs
 0.17, the with-skill run failing the choice and the conventions too (skill
-load unverified, trace gone). Not yet run at `--runs 5`.
+load unverified, trace gone). Five-run check on Sonnet, $3.14: with 1.00
+(9/9), without 0.60 (5 runs); every baseline run passed the choice, the
+scope and the threshold, and failed the equivalent-verdict check and the
+guard number. The skill's gain on Sonnet is its conventions, reliably.
 
 ## shoko-playwright: native/OS-rendered UI can't be proven by a DOM check
 

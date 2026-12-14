@@ -6,7 +6,7 @@ Cases are discovered by `prompt.md`, so this file is not a case.
 
 | Case | Signal |
 |---|---|
-| `survivor-verdicts-hard` | **Moderate, Sonnet; 1+1 run only.** 1.00 with vs 0.58 without (Δ +0.42, 2026-12-14). Haiku: 0.33 vs 0.17 (Δ +0.17), the with-skill run itself failing most rules. |
+| `survivor-verdicts-hard` | **Moderate and stable, Sonnet.** 1.00 with (9/9 runs) vs 0.60 without (5 runs: 0.58 ×4, 0.67), Δ +0.40, 2026-12-14; judges unanimous on every grader. The Δ is the skill's own conventions, not verdicts the baseline gets wrong. Haiku: 0.33 vs 0.17 (Δ +0.17), the with-skill run itself failing most rules. |
 | `survivor-verdicts` | **Weak.** 1.00 with vs 0.80 without (Δ +0.20, Sonnet, 1+1 run, judges unanimous, 2026-12-14). The baseline passes the three heavy graders; only the skill's run-closing conventions separate the arms. |
 
 ## `survivor-verdicts`
@@ -100,5 +100,17 @@ the AC first"), gave no independent-check note, and named its commits
 so whether it loaded the skill is unknown. The Haiku baseline also worked
 on `InvoicePrinter`; the with-skill run didn't.
 
-Next, to trust this: `--runs 5` on Sonnet (~$2.40), and a Haiku run
-with the trace kept, to see whether the skill loads at all.
+### 2026-12-14 five-run check: Sonnet
+
+Two invocations (the first cut by a shell timeout after 5 with-skill runs
+and 1 baseline run; the second `--runs 4`), $3.14 in all. With the skill:
+9/9 runs at 1.00. Without: 0.58, 0.58, 0.58, 0.58, 0.67 (mean 0.60), and
+every baseline run failed the same graders: `equivalent-cap` (5/5, the
+independent-check part) and `guard-number` (5/5); `reverify` 4/5 (one run
+made the audit re-run mandatory). The baseline passed
+`negative-guard-choice`, `scope` and `threshold-guard` in all 5 runs. The
+single-run reading holds: on Sonnet the skill adds its conventions
+reliably, and the verdicts themselves are already right without it.
+
+Still open: a Haiku run with the trace kept, to see whether the skill
+loads at all.
