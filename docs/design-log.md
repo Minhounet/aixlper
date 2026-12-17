@@ -4959,3 +4959,11 @@ Two eval cases check that the move kept the behavior, both Sonnet, 3 runs, old s
 A third case (the "ADDS 0 TESTS" false flag) was written and dropped: the skill did not load and both arms reasoned their way to "false positive", so it measured nothing.
 
 **Script defect found by the eval, not fixed here.** `audit-tdd-history.sh` uses `--test-path` and `--main-path` twice: as git pathspecs (`git diff-tree -- "$main_path"`, `git show -- "$test_path"`) and as prefix regexes (`grep -c "^$test_path"`). A glob is valid as a pathspec but not as a prefix regex: `'*/src/test/'` (the multi-module advice) and `'*.test.ts'` (co-located tests) never match the `grep`, so the per-commit test and production counts read 0. That breaks the green-touches-tests check (rule 9) and triggers "matched zero files". It likely explains the earlier non-Java run above, which saw that warning. The fix is to count with git's own pathspec matching.
+
+### Fix: the audit matches its paths with git, not `grep`
+
+Asked by the author, right after the entry above. `audit-tdd-history.sh` now counts each commit's test and production files with `git diff-tree -- <pathspec>` instead of `grep "^$path"`. A wildcard path ending in `/` gets its trailing `*` (as a pathspec, git matches `'*/src/test/'` against nothing, so the multi-module advice never worked, in git or in `grep`). A file that matches `--test-path` never counts as production, so tests next to the code (`--test-path '*.test.ts' --main-path src/`) work. The zero-match warning now suggests `'*/src/test/*'`.
+
+Checked on throwaway repos, old script vs new, each with a green that touches a test: single-module, both flag it. Multi-module with `'*/src/test/'`: old counts 0 files, says "ADDS 0 TESTS" and misses the violation; new flags `RULE 9`. Multi-module with `'*/src/test/*'`: old passes `ADDS` but counts 0 files and misses it; new flags it. TypeScript with co-located tests: old counts the test files as production and misses it; new flags it.
+
+Eval re-run on the fixed script (Sonnet, 3 runs, skill arm only): `audit-multi-module` 3/3, `audit-non-java` 3/3 (was 2/3: the run that refused because of the defect is gone). Every command the runs gave works on the fixed script.

@@ -77,6 +77,20 @@ done
 git rev-parse --verify -q "$base^{commit}" >/dev/null || { echo "not a commit: $base" >&2; exit 2; }
 head=$(git rev-parse HEAD)
 
+# The paths are git pathspecs, matched by git everywhere below (never by grep:
+# a glob is not a prefix regex). A wildcard path ending in "/" matches
+# nothing as a pathspec, so it gets its trailing "*": '*/src/test/' works.
+glob_dir() { case $1 in *[*?[]*/) printf '%s*' "$1";; *) printf '%s' "$1";; esac; }
+test_path=$(glob_dir "$test_path") main_path=$(glob_dir "$main_path")
+
+# Files commit $1 changes under --test-path, then under --main-path minus the
+# test files (tests that sit next to the code, --main-path src/, stay tests).
+test_files() { git diff-tree --no-commit-id --name-only -r "$1" -- "$test_path"; }
+main_files() {
+  git diff-tree --no-commit-id --name-only -r "$1" -- "$main_path" |
+    grep -vxF -f <(test_files "$1"; echo)
+}
+
 fail=0
 flag() { fail=1; }
 expect_red=$first_n last_green=0 green_sha= misses=
@@ -86,7 +100,7 @@ total_test_hits=0 total_main_hits=0
 # green commit $2 wrote, counted with blame on the refactor's parent.
 own_green_lines() {
   local c=$1 g=$2 f start len count=0
-  for f in $(git diff-tree --no-commit-id --name-only -r "$c" -- "$main_path"); do
+  for f in $(main_files "$c"); do
     while read -r start len; do
       len=${len:-1}
       [ "$len" -gt 0 ] || continue
@@ -100,9 +114,8 @@ own_green_lines() {
 echo "--- steps ($base..HEAD) ---"
 for c in $(git rev-list --reverse "$base..HEAD"); do
   subject=$(git log -1 --format=%s "$c")
-  files=$(git diff-tree --no-commit-id --name-only -r "$c")
-  tests=$(printf '%s\n' "$files" | grep -c "^$test_path")
-  mains=$(printf '%s\n' "$files" | grep -c "^$main_path")
+  tests=$(test_files "$c" | grep -c .)
+  mains=$(main_files "$c" | grep -c .)
   total_test_hits=$((total_test_hits + tests))
   total_main_hits=$((total_main_hits + mains))
   step=$(printf '%s' "$subject" | grep -oE '(red|green|refactor|guard) [0-9]+' | head -1)
@@ -160,7 +173,7 @@ done
 if [ "$total_test_hits" -eq 0 ] && [ "$total_main_hits" -eq 0 ]; then
   echo "WARNING: --test-path '$test_path' and --main-path '$main_path' matched zero files across" >&2
   echo "the whole range - every rule-9/prod-line check above silently no-op'd. On a Maven/Gradle" >&2
-  echo "multi-module project pass --test-path '<module-glob>/src/test/' --main-path '<module-glob>/src/main/'." >&2
+  echo "multi-module project pass --test-path '*/src/test/*' --main-path '*/src/main/*'." >&2
   flag
 fi
 

@@ -23,7 +23,7 @@ Cases are discovered by `prompt.md`, so this file is not a case.
 | `deviation-decided` | **Strong against the previous skill, not against no skill.** New skill 3/3; the skill before the decided/stop split (`718462d`) 0/3, each run ending "drop test 3 or keep it as a guard?" (Δ 1.00); no skill 3/3 (Sonnet, 2026-11-26). The old rule caused the stop. Regression check for the split. |
 | `deviation-stop` | **False-positive check, passing.** 3/3 on both arms (Sonnet): with the split, a deviation that changes an expected value still stops. Not discriminating. |
 | `audit-multi-module` | **Regression check for the move to `references/end-of-task-audit.md`.** Old skill 3/3, new 3/3, no skill 0/3 (Sonnet, 2026-12-17). Answered from `SKILL.md`'s pointer alone: it doesn't prove the reference is reached. |
-| `audit-non-java` | **Proves the reference is reached.** Old skill 3/3, new 2/3, no skill 0/3 (Sonnet, 2026-12-17). Every new run read the reference. The miss refused to give a command because of a real script defect (globs in `--test-path`/`--main-path` break its `grep` counts, see `docs/design-log.md`). Fix the script before reading this case's score as a skill signal. |
+| `audit-non-java` | **Proves the reference is reached.** Old skill 3/3, new 2/3, no skill 0/3 (Sonnet, 2026-12-17). Every new run read the reference. The miss refused to give a command because of a real script defect (globs in `--test-path`/`--main-path` break its `grep` counts, see `docs/design-log.md`). Script fixed the same day: 3/3 on re-run (skill arm only). |
 
 ## `one-test-per-step` — weak discriminator
 

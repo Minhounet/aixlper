@@ -8,17 +8,21 @@
 
 ## Multi-module Maven or Gradle project
 
-Also pass `--test-path '<module-glob>/src/test/' --main-path '<module-glob>/src/main/'`.
-The script's single-module defaults (`src/test/`, `src/main/`) match nothing
-there, since real paths look like `<module>/src/test/...`, and a path that
-matches nothing makes rule-9 and prod-line checks silently no-op instead of
-failing loud.
+Also pass `--test-path '*/src/test/*' --main-path '*/src/main/*'` (or name
+one module: `billing-core/src/test/`). The script's single-module defaults
+(`src/test/`, `src/main/`) match nothing there, since real paths look like
+`<module>/src/test/...`, and a path that matches nothing makes rule-9 and
+prod-line checks silently no-op instead of failing loud. Both are git
+pathspecs: a wildcard path ending in `/` gets its trailing `*` from the
+script, so `'*/src/test/'` works too.
 
 ## Non-Java project
 
 `--test-marker` is a plain regex applied after `^\+.*` (write `'\bit\('`,
 never anchored with `^\+`), and `--test-path` and `--main-path` are git
-pathspecs. If the warning "matched zero files" prints, or every red says
+pathspecs. Tests that sit next to the code are fine: `--test-path '*.test.ts'
+--main-path src/` works, since a file matching `--test-path` never counts as
+production. If the warning "matched zero files" prints, or every red says
 "ADDS 0 TESTS", the audit was misconfigured: fix the arguments and rerun it,
 never accept the run on a hand check alone.
 
