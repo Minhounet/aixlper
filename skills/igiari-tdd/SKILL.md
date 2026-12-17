@@ -599,48 +599,21 @@ violation. If the task is one of several runs that keep numbering steps
 (one run per acceptance criterion), also pass `--first-n <the run's first
 step number>`. Rule 5 stays your judgment: read the green diffs.
 
-**On a Maven or Gradle multi-module project, also pass
-`--test-path '<module-glob>/src/test/' --main-path '<module-glob>/src/main/'`**
-— the script's single-module defaults (`src/test/`, `src/main/`) match
-nothing there, since real paths look like `<module>/src/test/...`, and a
-path that matches nothing makes rule-9 and prod-line checks silently no-op
-instead of failing loud.
-
-A RED that renames and re-asserts an existing, wrongly-pinned
-characterization test in place, rather than adding a new `@Test` method, is
-expected to print "ADDS 0 TESTS, want 1" — that is not a violation when the
-red output shown at the step was a genuine failure for the stated reason;
-note it as such in the summary instead of treating it as a real flag. If
-the script's own worktree-based re-run fails for a reason unrelated to this
-task's commits — for example a build plugin that only works against a
-regular `.git` directory and errors out under a `git worktree` checkout —
-fall back to the live-checkout evidence already captured at each red and
-green step instead of the sandboxed re-run, and say so in the summary.
-
-On a non-Java project, `--test-marker` is a plain regex applied after `^\+.*`
-(write `'\bit\('`, never anchored with `^\+`), and `--test-path` and
-`--main-path` are git pathspecs: if the warning "matched zero files" prints,
-or every red says "ADDS 0 TESTS", the audit was misconfigured: fix the
-arguments and rerun it, never accept the run on a hand check alone. Name a
-step commit `refactor N` only right after `green N` (not after a guard) so
-the order check stays meaningful.
+**Read `references/end-of-task-audit.md` before running the audit** when
+the project is multi-module or not Java (the default paths then match
+nothing and checks silently no-op), when a static analyzer (PMD or the
+project's Sonar) can run (the per-green lint, generalization and refactor
+checks), or when the audit flags a step you believe is not a violation (the
+known false flags and the fallback when its re-run breaks). Name a step
+commit `refactor N` only right after `green N` (not after a guard) so the
+order check stays meaningful.
 
 The audit also lists every refactor that rewrites production lines its own
 green wrote. That list is evidence, not a verdict. Compare it with your
 "Super-green misses" count: a listed refactor that isn't in your count is
 either make-room (say so, one line) or a miss you didn't report (add it,
-with its proposal). When a static analyzer is available, also pass it as
-`--lint-cmd` (PMD with this skill's `scripts/super-green-pmd.xml`, or the
-project's Sonar): it reports, per green, the issues it introduced, which
-ones its refactor fixed (misses) and which ones are still there at the end. When the plan says which test first needs a loop
-(the first one a fixed number of branches can't satisfy), also pass
-`--generalize-from <that test's N>` with `--ahead-cmd` (PMD with
-`scripts/generalization-pmd.xml`): any earlier green that adds a loop, a
-stream, a fold or a recursion is a rule-5 violation. `--sites-cmd` (PMD with
-`scripts/iterating-methods-pmd.xml`) checks the refactors the same way: a
-refactor that raises the number of iterating methods added generality
-instead of making room (rule 6). Turning a loop into a stream in the same
-method doesn't count.
+with its proposal). The analyzer flags in the
+reference report the same per green, mechanically.
 
 Then, when the project has a mutation tool (PIT in the build), load the
 `yusaburi-mutation` skill and run it on the production classes the task

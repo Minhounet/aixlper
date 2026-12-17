@@ -4946,3 +4946,16 @@ Same inspection. The audit printed "ADDS 0 TESTS" for every red and warned that 
 Change in `SKILL.md`, after the paragraph on "ADDS 0 TESTS": on a non-Java project the marker is a plain regex, the paths are git pathspecs, a "matched zero files" warning or all-reds "ADDS 0 TESTS" means a misconfigured audit to fix and rerun, and a refactor commit is named `refactor N` only right after `green N` so the order check stays meaningful.
 
 Observed in one codebase, not proven.
+
+## `igiari-tdd`: end-of-task audit details moved to `references/end-of-task-audit.md`
+
+Asked by the author ("save tokens: load strictly what we need"). `SKILL.md` was 48.7KB, more than twice the ~20KB guideline. Most of it is needed on every cycle (the rules, the super-green ladder, the plan and deviation rules, the scoped build commands), and the "reference opened on almost every trigger costs more" rule keeps that inline. The part that is conditional, by the skill's own pointer test, is the audit's per-layout detail. That moved to the new reference: multi-module paths, non-Java marker and pathspecs, the three analyzer flags (`--lint-cmd`, `--generalize-from`/`--ahead-cmd`, `--sites-cmd`), and the two known false flags (the in-place characterization rename, the worktree re-run failure). `SKILL.md` keeps the rule, the base arguments, `--first-n`, the refactor-rewrite comparison with the misses count, and a pointer naming the three conditions. The saving is 1.8KB (48.7 → 46.9KB), less than first estimated: the rest of the file is needed on every cycle.
+
+Two eval cases check that the move kept the behavior, both Sonnet, 3 runs, old skill (HEAD before the move) vs new vs no skill:
+
+- `audit-multi-module`: old 3/3, new 3/3, no skill 0/3. The new runs never opened the reference: the pointer sentence ("the default paths then match nothing") was enough. So this case proves the pointer, not the reference.
+- `audit-non-java`, whose answer (an unanchored `'\bit\('` marker) is only in the reference: old 3/3, new 2/3, no skill 0/3. All three new runs read the reference and used the right marker. The failing run read the script and refused to give a command, for a real reason (below). Not a regression from the move.
+
+A third case (the "ADDS 0 TESTS" false flag) was written and dropped: the skill did not load and both arms reasoned their way to "false positive", so it measured nothing.
+
+**Script defect found by the eval, not fixed here.** `audit-tdd-history.sh` uses `--test-path` and `--main-path` twice: as git pathspecs (`git diff-tree -- "$main_path"`, `git show -- "$test_path"`) and as prefix regexes (`grep -c "^$test_path"`). A glob is valid as a pathspec but not as a prefix regex: `'*/src/test/'` (the multi-module advice) and `'*.test.ts'` (co-located tests) never match the `grep`, so the per-commit test and production counts read 0. That breaks the green-touches-tests check (rule 9) and triggers "matched zero files". It likely explains the earlier non-Java run above, which saw that warning. The fix is to count with git's own pathspec matching.
