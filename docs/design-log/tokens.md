@@ -961,3 +961,19 @@ Asked by the author ("load strictly what we need"). Two files were costing the m
 - **`CLAUDE.md` loads in every session of this repo**, and its "Active work" table carried long status notes that repeat the `SKILL.md` files and the log. The full table moved verbatim to `docs/skill-status.md`; `CLAUDE.md` keeps one line per skill and a pointer. 30.9KB → 25.9KB. The other sections stay: "Global config" holds the repo-wide public-repo rules, and the skill-vs-agent section is needed whenever a skill or agent is designed here.
 
 No skill changed, so no eval. Known imperfection: the opening "Token cost" section of `tokens.md` holds, as `###` subsections, the Java eval-suite runs, the grader-defect history and early `igiari-tdd` history. Left in place and named in the index, rather than splitting subsections out of their parent.
+
+## Where a plain `igiari-tdd` kata run's money goes
+
+Asked by the author, after the cuts above, to measure in dollars rather than KB. `scripts/kata_super_green.sh --kata string-calculator --runs 3 --model sonnet`, skill arm, with the skills as of the audit-reference move. All three runs clean: 5 greens, audit exit 0, PMD introduced 0, nothing built ahead. Claude Code's own figure: $0.32, $0.31, $0.30. `global/cycle-cost.py` at list rates: $0.40, $0.37, $0.36, from 12–15 responses each.
+
+Run 1 at list rates ($0.40):
+
+| Part | Tokens | Cost | Share |
+|---|---|---|---|
+| Cache writes (1-hour TTL, 2× input price) | 44.5k | $0.18 | 45% |
+| Cache reads (the whole context, every response) | 756k | $0.15 | 38% |
+| Output | 6.7k | $0.07 | 17% |
+
+The context starts at about 15.5k tokens (Claude Code's own prompt and tools, already cached), takes about 35k more when the prompt and the two skills load, then grows by only 0.5–1k per response. So build output is no longer a cost: the log-to-file rule holds. The two skills loaded, `igiari-tdd` and `kanpeki-fp` (cycle-cost.py also lists `chottomatte-archi`, but the transcript shows only two Skill calls; its "loaded" line counts mentions), are about 17–20k of the final ~59k context. They are therefore about a third of a run's cost (written once, then read on every response). A 1,000-token cut to `igiari-tdd` saves about 2% a run; the audit-reference move (about 450 tokens) about 1%.
+
+What this says about further cuts: skill size is the one lever in this repo's hands, but each KB is worth little on a short run. The rest is the client's own prompt (about a quarter of the context, not ours to cut), cache writes priced at the 1-hour TTL (a client setting) and output (already terse). On a longer session the skill share of reads grows with every response, so the same cut is worth more there than on a 15-response kata.
