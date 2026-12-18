@@ -11,8 +11,8 @@ turns the proposals other modes only write down (the final report's
 "Improvements", `No skill:` entries, process notes) into reviewed edits in the
 author's aixlper clone.
 
-No decision log in this mode: the clone's `docs/design-log.md` is the
-record, one entry per accepted change. No pauses beyond the gate in step 5.
+No decision log in this mode: the clone's design log is the
+record (`docs/design-log/<skill>.md`, indexed by `docs/design-log.md`), one entry per accepted change. No pauses beyond the gate in step 5.
 
 ## 1. Find the clone, before anything else
 
@@ -132,7 +132,7 @@ P<n>: <file in the clone> - <clarify | move | add | new skill | new mode | new a
 Evidence: <file> "<short verbatim quote>"; a transcript quote also names the session and date; exemplar code gives <path>:<lines> instead of a quote
 Problem: <one or two lines>
 Change: <the exact old wording> -> <the exact new wording>
-Log: <one line for docs/design-log.md>
+Log: <one line for docs/design-log/<skill>.md>
 ```
 
 The quote is the evidence: anyone can find it again. Add a line number only
@@ -154,7 +154,8 @@ For each accepted proposal, in the clone:
 
 1. Make the change exactly as approved. If it no longer fits the file (it
    moved since), show the new placement and ask again; never improvise.
-2. Add the design-log entry the clone's `CLAUDE.md` asks for: what changed,
+2. Append the design-log entry the clone's `CLAUDE.md` asks for, to the end
+   of `docs/design-log/<skill>.md` (the index says which file): what changed,
    the evidence, and the reasoning. For exemplar code, the evidence is
    genericized like the change ("a Nuxeo listener in a client project"), and
    the entry says "observed, not proven".

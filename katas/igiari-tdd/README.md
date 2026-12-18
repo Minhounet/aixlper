@@ -53,7 +53,7 @@ issues introduced, **0 never fixed**. The 2 were fixed in the next refactor
 (misses). Bowling over the three batches: 9 → 4 → 2 introduced, 9 → 4 → 0
 never fixed.
 
-Reading and limits: `docs/design-log.md`, "Calibrating Super Green with
+Reading and limits: `docs/design-log/igiari-tdd.md`, "Calibrating Super Green with
 katas" and the entries after it. One model, three runs per kata; the
 baseline loads no skill at all, so it also lacks `kanpeki-fp`'s style.
 

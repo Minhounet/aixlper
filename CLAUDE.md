@@ -99,30 +99,33 @@ starting, rather than force-fitting it into a `SKILL.md`.
 
 Twelve skills are listed below. Most are in active design and are **not** stable. For each, the
 `SKILL.md` is the source of truth for its current rules, and
-`docs/design-log.md` holds the session-by-session history — every rule
-addition, correction and worked example, with the reasoning behind it.
-Read the `SKILL.md` when you need the rule; read the log when you need the
-*why*. Don't restate either here: this section is a map, not a summary.
+`docs/design-log.md` indexes the session-by-session history (split per
+skill under `docs/design-log/`) — every rule addition, correction and worked
+example, with the reasoning behind it. Read the `SKILL.md` when you need the
+rule; read that skill's log file when you need the *why*, never the whole log. Don't restate either here: this section is a map, not a summary.
 Keep the log updated whenever a skill changes.
 
 For the active ones: expect them to keep growing from ongoing conversation with
 the author. Don't treat any as complete, and **don't remove or "clean up"
 sections without the author asking.**
 
-| Skill | State | Notes |
+| Skill | State | What it is |
 |---|---|---|
-| `kanpeki-fp` | Strong in its ablation (1.00 vs 0.00 without the skill) | Vavr functional style for Java. Pure guards, Either/Option, named pipelines. See the ablation in `docs/design-log.md`. |
-| `kurae-bash` | Narrow in its ablation | Bash hardening patterns. Only pattern 1 (`bind -x`) showed a measured effect; patterns 6 and 10 did not. |
-| `igiari-tdd` | Co-designed across many sessions | One-test-per-step TDD framed for an AI: baby steps for *containment*, not design-discovery. Red / Super Green / Refining Refactor. |
+| `kanpeki-fp` | Strong in its ablation (1.00 vs 0.00 without the skill) | Vavr functional style for Java. |
+| `kurae-bash` | Narrow in its ablation | Bash hardening patterns. |
+| `igiari-tdd` | Co-designed across many sessions | One-test-per-step TDD framed for an AI: baby steps for *containment*. |
 | `chottomatte-archi` | Co-designed across many sessions | Dependency inversion via interfaces; everything else follows from it. |
-| `mujitsu-documentum` | **Unverified** | Written from general DQL/API knowledge, never run against a real docbase. Treat every pattern as a draft; don't cite it as settled. Known-weak spot: pattern 4's `get_type_attr_count` is a named placeholder, not confirmed DQL. |
-| `kaizen-refactor` | New, not dogfooded | Refactoring code that already *exists*, surfaced by an IDE inspection. Two tiers: mechanical (no gate) vs. judgment-call (trigger-gated + test safety net). Owns the syntax-level checklist as single source of truth, moved here from `igiari-tdd`. |
-| `objection-conception` | New, not dogfooded | Ticket-scoped design kept on disk (`docs/ticket/<id>/`: `conception.md`, `retro.md`, `acceptance.md`; from three ACs on, `acceptance.md` is an index over one `ac/AC<n>.md` per AC, and a large design splits into `design/<theme>.md`, so a resumed session reads only what its AC needs). Acceptance criteria are checked before design (or right after `chottomatte-archi`'s structural plan when it is loaded, in the same approval), traced to decisions during design, and proven after implementation. A hard gate blocks `status: done` until every criterion is verified or waived and no blocking discrepancy is open. A discrepancy ledger in `acceptance.md` pinpoints conflicts between the Jira description, the ACs, the design and the built code, each quoted verbatim on both sides. |
-| `tonosaman-deploy` | New, partly dogfooded | Build a Java project, then run the fresh artifact in a local container (Docker or Podman): stable image, artifact bind-mounted and swapped, image rebuilt only when the runtime changes. JDK batch and Spring Boot paths checked once with Docker; Podman not run here. `references/nuxeo.md` and `references/nuxeo-podman/` are written from the author's real Podman setup (genericized, not run from this repo), including the Studio half (Designer synced through a Podman volume, Modeler hot-reloaded from Studio). One eval case, `nuxeo-dev-loop` (status in `evals/README.md`). |
-| `shoko-playwright` | New, not dogfooded | Validates a web UI change against its ACs with Playwright: one check per AC, run against the app running the current code, the result kept as evidence. Not TDD: a check that already passes means the AC is already met. Written from general Playwright knowledge. Layout ACs are checked at each viewport they name. Nuxeo specifics (URL, login, test data, breakpoints) come from the project; `references/nuxeo.md` lists the questions for custom Web UI pages, answered from the project each time (no reference setup exists). `saiban-orchestrator`'s UI mode uses it. |
-| `yusaburi-mutation` | New, dogfooded once (Maven) | Mutation testing (PIT), scoped to the code a task touches: end of a TDD run (survivor = code no red asked for) and before relying on existing tests to change existing code (survivor = hole in the safety net). Never per cycle, never a score. Verdict per survivor; "equivalent" ones checked by `kenji-reviewer`. Maven path of `references/pitest.md` run once on two katas; Gradle not run. Two eval cases: `survivor-verdicts` weak (1.00 vs 0.80), `survivor-verdicts-hard` moderate and stable (1.00 vs 0.60, Sonnet, 9+5 runs); the Δ comes from the skill's own conventions (independent check of equivalent verdicts, guard numbering, audit re-run), the baseline already gives most verdicts right. |
-| `tantei-debug` | New, partly dogfooded | Finds *where* a Java bug is when the cause is unknown (webservice or batch, local or remote): logs first, then bisection with a JPDA debugger, every split written to an investigation note with a `Resume` block; ends at a `Found` block handed to a characterization test and a TDD fix. `scripts/jdb_session.py` (keeps one `jdb` attached across shell calls) was run here against a toy webservice and batch; the method itself not yet used on a real bug. `references/intellij-mcp.md` is untested. Fix mode of `saiban-orchestrator` starts with it when the cause isn't known. |
-| `saiban-orchestrator` | New, partly dogfooded | **Claude-only.** The known-process runner: seven modes (fix, build, ui, think, improve, contribute, direct), a fixed skill pipeline per mode, gates, decision log with a `Resume` block, per-AC review by `kenji-reviewer`, `mokugeki-tester` writing and running UI mode's checks blind to the change (new; its benefit not shown in four experiments), `shonin-dev` writing the GREENs of large TDD runs, one dev per run (on for large runs, and automatically for every later green once one is caught building ahead; "with dev"/"no dev" override); a "yolo" switch on any mode but improve and contribute lets it answer the gates itself with the same skills and agents, keeping the result launchable with one command at every push, pushing to a feature branch and parking the other hard-to-reverse ones (`references/yolo.md`, not yet run); improve mode has `tantei-inspector` inspect how the skills were used (or code worth learning from, logged as `Seen:` lines in any mode, or other teams' skills) and applies the approved changes in the aixlper clone; contribute mode (new, not run) writes a neutral version of a skill into another team's skill repo, `tantei-inspector` sorting practice from the author's opinion first; external skills (a team's or company's) reinforce the pipeline from a private registry, `~/.claude/external-skills.md` (`references/external-skills.md`). The `saiban-orchestrator` agent in `global/agents/` is a thin shell that loads it. UI mode works one screen at a time, each finished screen a save point; every turn ends with "💾 Save point: /clear is safe" or "⛔ Don't /clear now: <why>" (write-through `Resume` block, `Waiting on` for an open gate; no stops unless "with pauses"); a change only the user can make (Studio Modeler) is a gate. Work started in a plain session can be taken over. Build and fix modes ran headless several times; think and direct ran once each; ui mode ran a full multi-screen pass on a real Nuxeo project (several fixes shipped and reviewed); improve mode ran once on that same project's evidence, 6 proposals, see `docs/design-log.md`. Two tasks on one server (`references/parallel.md`): one eval case, `parallel-tasks`, not run. |
+| `mujitsu-documentum` | **Unverified** | Documentum DQL/API patterns, never run against a real docbase: drafts, don't cite as settled. |
+| `kaizen-refactor` | New, not dogfooded | Refactoring existing code surfaced by an IDE inspection; owns the mechanical syntax checklist. |
+| `objection-conception` | New, not dogfooded | Ticket-scoped design and acceptance criteria kept on disk, with a hard `done` gate. |
+| `tonosaman-deploy` | New, partly dogfooded | Build a Java project, run the fresh artifact in a local Docker/Podman container. |
+| `shoko-playwright` | New, not dogfooded | Validates a web UI change against its ACs with Playwright, one check per AC. |
+| `yusaburi-mutation` | New, dogfooded once (Maven) | Mutation testing (PIT) scoped to the code a task touches. |
+| `tantei-debug` | New, partly dogfooded | Finds *where* a Java bug is when the cause is unknown: logs, then debugger bisection. |
+| `saiban-orchestrator` | New, partly dogfooded | **Claude-only.** The known-process runner: modes, a skill pipeline per mode, gates, helper agents. |
+
+Details per skill (dogfooding, eval results, what was and wasn't run):
+`docs/skill-status.md`.
 
 **Next session:** study `chottomatte-archi` (kata dogfood, contradictions one
 by one with the author, evals checked against the no-skill baseline). The
@@ -151,7 +154,7 @@ implementation, shown and re-approved — never silent substitution.
   `igiari-tdd`; something with real collaborators for `chottomatte-archi`.
   Treat any friction as a signal to fix the `SKILL.md`, not just the kata
   code. Three runs so far, each surfacing a real gap now documented — see
-  `docs/design-log.md`.
+  `docs/design-log/igiari-tdd.md`.
 - **`mujitsu-documentum`: real docbase, not kata.** There's no
   throwaway-project equivalent; the author validates it against a real
   Documentum environment and reports friction back. Corrections land as an
@@ -185,7 +188,8 @@ scripts/retired-names.txt         # names a rename retired; the installers (inst
 plugins/court-notify/             # Claude Code plugin: court-style desktop popup (Notification/Stop hooks)
 .claude-plugin/marketplace.json   # makes this repo a plugin marketplace (court-notify only, so far)
 
-docs/design-log.md                # session-by-session history for active-work skills
+docs/design-log.md                # index of the history; entries in docs/design-log/<skill>.md
+docs/skill-status.md              # detailed state of each skill (CLAUDE.md keeps one line each)
 evals/                            # cross-skill evals (scripts/eval_skill_chain.sh, make eval-chain)
 katas/igiari-tdd/                 # approved kata plans for scripts/kata_super_green.sh (not eval cases)
 ```
@@ -221,7 +225,7 @@ anyway, plus an extra turn to decide to read it and a lost prefix cache.
 And a step that runs a command owes the same discipline to its **output**,
 which is charged per run and kept for the session: suppress progress and
 debug noise, and bound what gets echoed. Every `SKILL.md` carries a "Token
-self-audit" section stating these; `docs/design-log.md` has the full
+self-audit" section stating these; `docs/design-log/tokens.md` has the full
 reasoning, including the two cases where this repo got it wrong first.
 
 ## Build / CI
@@ -275,7 +279,7 @@ step after writing a rule:
   didn't alter behavior.
 
 A passing score only proves that case's own scenario, on the model and run
-count it was run with — see `docs/design-log.md` for the grader-defect
+count it was run with — see `docs/design-log/tokens.md` (its eval-run subsections) for the grader-defect
 history before trusting one blindly. Run the no-skill ablation before
 trusting a good score (a case any model passes without the skill proves
 nothing), and treat a suspiciously easy pass as a reason to re-read the
@@ -290,7 +294,7 @@ grader, not as confirmation the skill is right.
   `agents/` is up to date. A skill that follows the portability rules is
   assumed to work in Gemini CLI, but **the Gemini status is unverified until
   someone runs the extension install and loads the skills and agents**.
-  Record that first live run in `docs/design-log.md`.
+  Record that first live run in `docs/design-log/general.md`.
 
 ## Distribution
 
@@ -357,7 +361,7 @@ for the gateway budget display), `court-session.sh` (a second `SessionStart`
 hook: opens the court with the project's open `docs/decisions/` cases; the
 verdict stays in the `saiban-orchestrator` skill), `cycle-cost.py` (run by hand after an
 implement/fix cycle: reads the session transcript and prices it — see
-`docs/design-log.md`), `agents/` (user-level agents such as `saiban-orchestrator`, started
+`docs/design-log/tokens.md`), `agents/` (user-level agents such as `saiban-orchestrator`, started
 per session with `claude --agent saiban-orchestrator`), and `settings.template.json` itself.
 `scripts/install-global.sh` installs them onto any machine, chmod'ing
 the scripts back to executable since content-only comparison would

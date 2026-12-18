@@ -9,7 +9,7 @@
 Do for `chottomatte-archi` what the previous session did for `igiari-tdd`:
 find where the skill is ambiguous or contradicts itself, settle each point
 with the author, and check that its evals actually measure the skill. Read
-the `igiari-tdd` entries at the end of `docs/design-log.md` first. They show
+the `igiari-tdd` entries at the end of `docs/design-log/igiari-tdd.md` first. They show
 the method and what it found.
 
 ## Method that worked (do it in this order)
