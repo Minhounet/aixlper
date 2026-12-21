@@ -1368,3 +1368,11 @@ Same inspection. On a client project whose code and documentation live in two si
 Change in `SKILL.md`, in "Decision log": if the ticket files already live in a separate documentation repo, put the log and the ticket folder there, say which path was taken in the log's first line, apply the git-exclusion check to the code repo only, and ask only if two such places fit.
 
 Observed in one codebase, not proven.
+
+## `saiban-orchestrator`: load `tonosaman-deploy` when the project has its own start script
+
+Same inspection. In a build run on a Nuxeo project the user said "start the local container" and the run executed the project's own `manager.sh start`, twice, without loading `tonosaman-deploy`. The pipeline row read "The artifact is built and run in a container", which was taken to mean the skill's own run loop, so the skill's readiness wait and its Nuxeo reference (hot reload, index mapping) were never read; the container was reported up while still booting.
+
+Change in `SKILL.md`, in the pipeline table: the row now fires when the app is built, started, restarted or hot-reloaded in a local container, including through the project's own start script.
+
+Observed in one codebase, not proven.
