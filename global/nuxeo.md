@@ -118,3 +118,18 @@ The one thing no automation catches: a dependency **added or removed**
 Gradle build file in the same change. A version-drift guard can be scripted
 per-project; a wholly new dependency declared in only one build file is not
 something either tool will warn you about.
+
+## Studio Modeler changes: hand over a paste block and the commit message
+
+When a change touches Studio Modeler content (XML extensions, page providers,
+translations, event handlers), the user applies it by hand in Studio. In the
+same reply, give both:
+
+- the full unescaped content to paste into that extension, with the changed
+  lines called out (Studio shows `'` and `"`, not the `&apos;` and `&quot;`
+  stored in the `.xml.xml` file);
+- the commit message, in the global format with an imperative verb.
+
+Print the unescaped block by parsing the real file instead of retyping it, and
+say so when it has not been run. Do not edit the Studio files in the repo
+unless asked.

@@ -83,6 +83,8 @@ Examples:
 - 📝PROJ-1234|Add package transfer part
 - 🚑PROJ-5678|Fix missing DROP INDEX causing ORA-00955
 
+The `<message>` starts with a verb in the imperative mood ("Add", "Fix", "Remove"), never a noun phrase or a label ("Quick search: ...").
+
 Use [gitmoji](https://gitmoji.dev) to pick the right emoji (e.g. 🚑 hotfix, 🐛 bug fix, ✨ new feature, ♻️ refactor, 📝 docs).
 
 ## After committing
