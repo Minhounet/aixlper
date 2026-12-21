@@ -108,8 +108,11 @@ may need.
 "The container started" is not "the app works". Before reporting success:
 
 - **Service:** wait for its readiness signal — a compose `healthcheck`, an
-  HTTP endpoint, or a known log line — **with a timeout**. On timeout, or if
-  the container exited, report it as failed, with the last log lines.
+  HTTP endpoint, or a known log line — **with a timeout**. A start script's
+  own "started" or "available" message counts only if the script itself
+  waited for that signal; otherwise say "still booting" and run the wait
+  yourself before reporting the app up. On timeout, or if the container
+  exited, report it as failed, with the last log lines.
 - **Batch:** report the exit code. Non-zero is a failure, even if the logs
   look harmless. Bounding the output must not hide it: `cmd | tail` returns
   `tail`'s code, always 0 — use `set -o pipefail` or `${PIPESTATUS[0]}`.

@@ -16,8 +16,10 @@ author's proven steps, and confirm them on the first run. The Studio section
 was described by the author in conversation, separately from the files.
 
 **If the project already has a container setup** (a compose file plus a
-`manager.sh` or `dev-deploy.sh`), follow it. The project's files win over
-this reference. Anything neither covers must not be filled from memory: ask.
+`manager.sh` or `dev-deploy.sh`), follow it to build and start. The
+project's files win over this reference, except for the readiness check in
+"Verify it came up", which still runs after the project's start command.
+Anything neither covers must not be filled from memory: ask.
 
 **The concrete files** from that setup, genericized and unverified, are in
 `nuxeo-podman/`. Read its `README.md` first, then only the file you need:

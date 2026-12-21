@@ -210,3 +210,11 @@ From an independent inspection of a build run on a client Nuxeo project. A Studi
 Change in `references/nuxeo.md`, in the Studio Modeler bullet: a hot reload does not load a Studio index-mapping contribution, a mapping change needs a restart, an existing index keeps its old mapping either way, so check the live mapping for the field and, if missing, update the mapping and re-index the documents that carry it; the AC check runs only after that.
 
 Observed in one codebase, not proven.
+
+## `tonosaman-deploy`: a start script's "available" line is not the readiness signal
+
+Same inspection. The project's start script printed "Nuxeo available at http://localhost:<port>/nuxeo" as soon as the web files were extracted, while the database, broker and search containers were still starting and the server answered with a connection reset. The run relayed it as "started"; the user then reported the URL unreachable. The skill already says to wait for a readiness signal, but the Nuxeo reference says the project's files win, and nothing said that covers how to start, not how to verify.
+
+Changes: in `SKILL.md`, the service readiness bullet: a start script's own "started" or "available" message counts only if the script itself waited for that signal, otherwise say "still booting" and run the wait yourself. In `references/nuxeo.md`: "follow it to build and start", the project's files win except for the readiness check in "Verify it came up", which still runs after the project's start command.
+
+Observed in one codebase, not proven.
