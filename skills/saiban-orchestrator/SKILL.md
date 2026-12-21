@@ -489,8 +489,12 @@ commit, confirm the path is actually excluded from the project's shared
 git history (`.gitignore` or `.git/info/exclude`) and add that exclusion
 yourself if it is missing — never rely on a hook to catch it. If the
 project already keeps its own ticket/process files under `.claude/` (or
-another already-excluded directory), follow that convention instead. It
-starts with a `Resume` block, kept current, which a fresh session reads to
+another already-excluded directory), follow that convention instead. If the
+ticket export or other ticket files already live in a separate documentation
+repo, put `docs/decisions` and `docs/ticket/<id>/` there, beside them, and
+say which path you took in the first line of the log. The git-exclusion check
+applies to the code repo only: a documentation repo is the shared home of
+these files. Ask only if two such places fit. The log starts with a `Resume` block, kept current, which a fresh session reads to
 continue:
 
 ```

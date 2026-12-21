@@ -1360,3 +1360,11 @@ Changes in `SKILL.md`, in the pipeline table:
 - The `shoko-playwright` row fires for any Playwright-driven proof or measurement (an AC check, a screen built inside build mode, or a probe or measurement the user asks for), loaded before the first script.
 
 Observed in one codebase, not proven.
+
+## `saiban-orchestrator`: where the decision log goes when docs live in their own repo
+
+Same inspection. On a client project whose code and documentation live in two sibling repos, the ticket export already sat in the documentation repo; the run searched for `docs/decisions` and `docs/ticket` in several passes before settling there. The skill covers the code repo and an already-excluded directory, not a documentation repo beside the code repo, and its "confirm the path is excluded from shared git history" rule does not fit a repo whose purpose is to hold these files. The run's own proposal was to ask once; the inspection found the evidence already settles it (where the ticket export is), so a default beats a pause.
+
+Change in `SKILL.md`, in "Decision log": if the ticket files already live in a separate documentation repo, put the log and the ticket folder there, say which path was taken in the log's first line, apply the git-exclusion check to the code repo only, and ask only if two such places fit.
+
+Observed in one codebase, not proven.
