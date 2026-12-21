@@ -187,7 +187,7 @@ condition holds, in this order, within that mode.
 | Loaded with `igiari-tdd` before the first test, for Java only (other languages: its mechanical list is not loaded; see "Non-Java code"); applied at every REFACTOR step (say which items of its mechanical list applied, or "none"), existing code cleaned up, or an IDE inspection fires | `kaizen-refactor` | Mechanical vs. judgment-call refactors |
 | End of a TDD run, or before existing tests are relied on to change existing code (a Tier 2 refactor, a fix reaching beyond its new test), when the project has a mutation tool | `yusaburi-mutation` | Survivors in scope and a verdict for each; give the list to `kenji-reviewer` with the run |
 | A bash CLI or shell helper is built | `kurae-bash` | Hardening patterns |
-| The artifact is built and run in a container | `tonosaman-deploy` | The run loop |
+| The app is built, started, restarted or hot-reloaded in a local container, including through the project's own start script | `tonosaman-deploy` | The run loop |
 | UI mode, or any mode where a browser is driven with Playwright to prove or measure behaviour (an AC check, a screen built inside build mode, or a probe or measurement the user asks for), loaded before the first script is written | `shoko-playwright` | The check per AC, its evidence |
 | Documentum DQL or API work | `mujitsu-documentum` (unverified, say so) | DQL patterns |
 | A technical question needs a sourced answer before deciding (Java, Spring, Gradle, Documentum, Nuxeo, devops, Linux) | `dev-research-doc-officielle` (from the user's account, not this repo; may show as `anthropic-skills:dev-research-doc-officielle`) | Answers backed by official docs |

@@ -218,3 +218,11 @@ Same inspection. The project's start script printed "Nuxeo available at http://l
 Changes: in `SKILL.md`, the service readiness bullet: a start script's own "started" or "available" message counts only if the script itself waited for that signal, otherwise say "still booting" and run the wait yourself. In `references/nuxeo.md`: "follow it to build and start", the project's files win except for the readiness check in "Verify it came up", which still runs after the project's start command.
 
 Observed in one codebase, not proven.
+
+## `saiban-orchestrator`: load `tonosaman-deploy` when the project has its own start script
+
+Same inspection. In a build run on a Nuxeo project the user said "start the local container" and the run executed the project's own `manager.sh start`, twice, without loading `tonosaman-deploy`. The pipeline row read "The artifact is built and run in a container", which was taken to mean the skill's own run loop, so the skill's readiness wait and its Nuxeo reference (hot reload, index mapping) were never read; the container was reported up while still booting.
+
+Change in `SKILL.md`, in the pipeline table: the row now fires when the app is built, started, restarted or hot-reloaded in a local container, including through the project's own start script.
+
+Observed in one codebase, not proven.
