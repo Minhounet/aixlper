@@ -51,6 +51,14 @@ different ways. Know which half a change belongs to before making it.
   wait until the user says it is hot-reloaded, then check the app is up and
   run the check again. Never edit Modeler's generated output in the volume or
   the repo: the next hot reload overwrites it, and Studio never sees it.
+  A hot reload does not load a Studio search-index mapping contribution: the
+  log shows `ERROR ... Resource file cannot be found: .../<project>-opensearch1-mapping.json`
+  and the field is missing from the index. A mapping change needs a server
+  restart. An index that already exists keeps its old mapping either way, so
+  check the live mapping (`GET <index>/_mapping`) for the field, and if it is
+  missing, update the mapping and re-index the documents that carry it
+  (`update_by_query`). Say so in the report; the check for the AC runs only
+  after that.
 
 When a change needs both (a new document type and the page that shows it),
 the Modeler half goes first: the Designer page can't be checked until its

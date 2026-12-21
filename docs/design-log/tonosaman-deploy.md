@@ -202,3 +202,11 @@ after an unrelated recreate, found only when the user manually retested by
 hand days later. The reference now states the revert risk directly and
 says to re-check a Designer edit is still live after any later
 rebuild/recreate, not just once after making it.
+
+## `tonosaman-deploy`: a hot reload does not load a Studio index mapping
+
+From an independent inspection of a build run on a client Nuxeo project. A Studio search-index mapping contribution (a hand-written extension adding a `fulltext` sub-field to a reference) never reached the local index: the hot reload logged `Resource file cannot be found: .../<project>-opensearch1-mapping.json`, the live mapping lacked the field, and the weighting and highlight ACs that depend on it had no effect until the mapping was updated by hand and the 69 documents carrying the field were re-indexed. The Studio paragraph of the Nuxeo reference only said to wait for the hot reload and run the check again, so the run found this by surprise.
+
+Change in `references/nuxeo.md`, in the Studio Modeler bullet: a hot reload does not load a Studio index-mapping contribution, a mapping change needs a restart, an existing index keeps its old mapping either way, so check the live mapping for the field and, if missing, update the mapping and re-index the documents that carry it; the AC check runs only after that.
+
+Observed in one codebase, not proven.
