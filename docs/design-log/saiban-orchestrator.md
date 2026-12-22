@@ -1376,3 +1376,59 @@ Same inspection. In a build run on a Nuxeo project the user said "start the loca
 Change in `SKILL.md`, in the pipeline table: the row now fires when the app is built, started, restarted or hot-reloaded in a local container, including through the project's own start script.
 
 Observed in one codebase, not proven.
+
+## `saiban-orchestrator`: a path for configuration or markup only
+
+Improve-mode inspection over two runs in two modes (a fix on a grid definition in XML, a build of a designer's XML extensions). Both had no Java and no test harness. Fix mode says "existing code" and loads the three TDD and style skills, the pipeline row says `igiari-tdd` "always" when code is written, and the deviation rule proposes "the right mode" while none exists. Each run stalled, logged a deviation by hand, and logged no `No skill:` line, so the repeat signal that improve mode and the Finish reminder rely on never fired. In the fix run the proof also had no home: the expected result was never checked on a running app.
+
+Change in `SKILL.md`: a "Configuration or markup only" paragraph after Fix mode (not a deviation, no TDD or style skill, check the skill list first, else `No skill: <kind of config> config`, proof by a check on the running app or a read-only query on the data, a file read alone goes in `Not on server`), and a pointer in the "Code is written or changed" row. No new mode: two runs, two modes, same steps.
+
+Observed in two runs, not proven.
+
+## `saiban-orchestrator`: the decision log starts at the first change, and 💾 depends on it
+
+In a run that began as an opinion and became a change, the 💾 "Resume with:" line ended about fifteen turns before any decision log existed, across several branch pushes. A `/clear` at any of those points would have lost the state, and the line promised a `Resume` block that was not there.
+
+Change in `SKILL.md`: "Create the file at the first decision or the first change to a file or branch, never at the end"; the save-point line says 💾 only once the log exists, ⛔ `no decision log yet` before that, and no save-point line in direct mode or for an opinion-only answer (which keep no log).
+
+Observed in one run, not proven.
+
+## `saiban-orchestrator`: the NOT SO FAST banner covers every question that ends a turn
+
+In one session the banner appeared once, at the first gate. Later turns ended on questions ("shall I also mirror it?", "should I start improve mode?") with no banner, because the run did not count them as gates. The rule already said "every time"; it did not say which questions count.
+
+Change in `SKILL.md`, "Gates": the banner goes on any question that ends the turn, a scope offer and a "should I start Y?" included. The inspection also proposed a closing sentence sending non-gates back to "decide it and log it"; it was left out, since it could push the orchestrator to decide things that are the user's (starting improve mode, for one).
+
+Observed in one run, not proven.
+
+## `saiban-orchestrator`: an opinion-only request is answered as direct
+
+A first message "read it and tell me your opinion", with a mode named, got a gate banner, an option list and a debate about the mode. Start asks for goal, scope, constraints and mode "before any work", and Gates are for decisions; an opinion is neither.
+
+Change in `SKILL.md`, "Start": an opinion-only request is answered like direct mode (the opinion, what it rests on, what was not checked, the mode you would use; no start questions, no banner, no option list); the mode, the log and the gates start with the first request to change something.
+
+One occurrence, observed, not proven.
+
+## `saiban-orchestrator`: improve mode and the clone's own push rule
+
+`references/improve.md` says the clone's `CLAUDE.md` governs every edit, and also "Never push unless asked"; the clone's `CLAUDE.md` says to commit and push automatically. Nothing said which wins, and the run settled it alone.
+
+Change in `references/improve.md`: step 1 reads "except the push, see step 6"; step 6 says the clone's automatic-push line yields in this mode, the approval of step 5 stands for the commit and not for a push, and each commit report says so. Option B (change the clone's `CLAUDE.md` instead) was not taken.
+
+Observed in one run, not proven.
+
+## `saiban-orchestrator`: load an external skill before reading the files it covers, and log it
+
+A skill whose description named the configuration being changed was loaded only after about a dozen reads and greps, once a hypothesis had formed, and no `External:` line was logged although `references/external-skills.md` asks for one. The row said "fits the step", and the step was "read the files".
+
+Change in `SKILL.md`, pipeline table: the row fires when the skill fits the work, checked when its files are first opened, the skill is loaded before the first read of them, and `External: <name> (<role>)` is logged in the decision entry.
+
+Observed in one run, not proven.
+
+## `saiban-orchestrator`: the mode-switch record against improve mode's "no decision log"
+
+"Switch at once, record it in the `Resume` block" contradicts improve mode, which keeps no decision log; the `Resume` template listed `improve` and omitted `contribute`. The run resolved it alone.
+
+Change in `SKILL.md`: the record is skipped for improve and contribute ("leave the log as it is"), and the template line reads `Mode: fix | build | ui | think (improve and contribute keep no log)`.
+
+Observed in one run, not proven.

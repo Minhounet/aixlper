@@ -32,7 +32,7 @@ patch for the user to apply in their clone. Point to
 
 The clone is its own repository with its own `CLAUDE.md`. Read it now: its
 rules govern every edit below (commit format, design log, what must not be
-removed), not the current project's.
+removed), not the current project's, except the push, see step 6.
 
 ## 2. Agree the scope
 
@@ -162,7 +162,9 @@ For each accepted proposal, in the clone:
 3. Run its checks (`make validate`).
 4. Commit in the clone with its commit format, one commit per proposal or
    one for the batch, as the user prefers; report each message. Never push
-   unless asked.
+   unless asked: where the clone's `CLAUDE.md` says to push automatically,
+   that line yields in this mode (the approval of step 5 stands for the
+   commit, not for a push); say so when you report each commit.
 
 Never commit to the current project in this mode, and never change a file
 outside the clone.

@@ -50,7 +50,11 @@ decision log with a `Resume` block written from that confirmed state, and
 start the loop from the first step not done. In UI mode, an AC whose check
 already passes is met, as `shoko-playwright` says; record it, don't rebuild it.
 
-In direct mode, skip this: just do what was asked.
+In direct mode, skip this: just do what was asked. An opinion-only request
+("read it and tell me what you think", a mode named or not) is answered the
+same way: the opinion, what it rests on, what you did not check, and the mode
+you would use; no start questions, no banner, no option list. The mode, the
+log and the gates start with the first request to change something.
 
 Otherwise ask once, before any work: the goal or ticket, the scope boundary,
 constraints (what must not change), and the mode (below), with the one you
@@ -66,6 +70,17 @@ at the first refactor, which gets skipped). No `chottomatte-archi`, no
 `objection-conception`. When the cause of a bug isn't known yet, start with
 `tantei-debug` to find it; the TDD run starts from its note's `Found`
 block, and the decision log points to that note.
+
+**Configuration or markup only** (in fix or build mode; XML, YAML, properties,
+a designer's export, a template: data an application reads, with no test
+harness). This is not a deviation and not "code" for the pipeline row below:
+load no TDD or style skill. Before the first read of those files, check the
+skill list for one covering that configuration (see
+`references/external-skills.md`); with none, log `No skill: <kind of config>
+config`. The proof is a check on the running app, or a read-only query on the
+data the change filters; an AC backed only by reading the file is not proven,
+and goes in the `Resume` block's `Not on server` until the check has run.
+Gates, the decision log, the review rule and the final report are unchanged.
 
 **Build mode.** Something new: a feature, a class, a module, a collaborator,
 a boundary. Start with `chottomatte-archi` for the structural plan. Use
@@ -129,8 +144,9 @@ direct request grows into a feature, a design turns into code), that is a
 deviation: stop, say why, and propose the right mode. Never switch silently.
 
 The user can switch mode at any time by saying so ("think mode", "direct:
-...", "now build it"). Switch at once, record it in the `Resume` block, and
-load the new mode's skills before its first step.
+...", "now build it"). Switch at once, record it in the `Resume` block (not
+for improve or contribute, which keep no decision log: leave the log as it is),
+and load the new mode's skills before its first step.
 
 **Yolo** (the user says "yolo"; "yolo off" ends it): not a mode, a switch on
 any mode but improve and contribute. Same skills, same helpers, same proof; you answer the
@@ -183,7 +199,7 @@ condition holds, in this order, within that mode.
 | Build mode: the step adds something new | `chottomatte-archi` | The structural plan, first, before any test is written |
 | Build mode with a ticket or ACs | `objection-conception` | Trace, ACs checked against the plan, the done-gate |
 | Fix mode: the cause of the bug is not known yet | `tantei-debug` | Finding where it goes wrong (bisection, logs, debugger), the investigation note, the `Found` block the fix starts from |
-| Code is written or changed | `igiari-tdd` always; `kanpeki-fp` only when the code is Java with Vavr (any other language: do not load it, follow "Non-Java code" below, and log `No skill: <language> style` in this step's decision-log entry) | One test at a time; how logic is expressed |
+| Code is written or changed (configuration or markup alone is not code here: see "Configuration or markup only") | `igiari-tdd` always; `kanpeki-fp` only when the code is Java with Vavr (any other language: do not load it, follow "Non-Java code" below, and log `No skill: <language> style` in this step's decision-log entry) | One test at a time; how logic is expressed |
 | Loaded with `igiari-tdd` before the first test, for Java only (other languages: its mechanical list is not loaded; see "Non-Java code"); applied at every REFACTOR step (say which items of its mechanical list applied, or "none"), existing code cleaned up, or an IDE inspection fires | `kaizen-refactor` | Mechanical vs. judgment-call refactors |
 | End of a TDD run, or before existing tests are relied on to change existing code (a Tier 2 refactor, a fix reaching beyond its new test), when the project has a mutation tool | `yusaburi-mutation` | Survivors in scope and a verdict for each; give the list to `kenji-reviewer` with the run |
 | A bash CLI or shell helper is built | `kurae-bash` | Hardening patterns |
@@ -191,7 +207,7 @@ condition holds, in this order, within that mode.
 | UI mode, or any mode where a browser is driven with Playwright to prove or measure behaviour (an AC check, a screen built inside build mode, or a probe or measurement the user asks for), loaded before the first script is written | `shoko-playwright` | The check per AC, its evidence |
 | Documentum DQL or API work | `mujitsu-documentum` (unverified, say so) | DQL patterns |
 | A technical question needs a sourced answer before deciding (Java, Spring, Gradle, Documentum, Nuxeo, devops, Linux) | `dev-research-doc-officielle` (from the user's account, not this repo; may show as `anthropic-skills:dev-research-doc-officielle`) | Answers backed by official docs |
-| A non-aixlper skill in the skill list fits the step, or the user names one | That skill: read `references/external-skills.md` first | Its role and conflicts |
+| A non-aixlper skill in the skill list fits the work (check when you first open its files, not after your first findings), or the user names one | That skill, loaded before the first read of the files it covers: read `references/external-skills.md` first, and log `External: <name> (<role>)` in the decision entry | Its role and conflicts |
 
 The structural plan comes first and the test plan is written against it, not
 re-derived. If no skill fits, do the step directly and log it as
@@ -366,9 +382,10 @@ them, and log that you did; otherwise ask again, shorter.
 To ask: use the question tool if you have one, otherwise write the question
 in plain text and end your turn. Give the options, say which you recommend
 and why, and keep it short enough to answer from a phone. Render the
-NOT SO FAST! banner (see Yells) in the same message as the question, every
-time - not only at the first gate of the session. After the answer, log it
-and continue.
+NOT SO FAST! banner (see Yells) in the same message as any question that ends
+your turn: a scope offer ("shall I also do X?") and a "should I start Y?"
+included, not only what you judged a gate, and not only at the first one of
+the session. After the answer, log it and continue.
 
 **Estimates and model.** Every plan, option list and remaining-steps list you
 show carries a time estimate with its confidence (low, medium, high), written
@@ -465,7 +482,10 @@ and picked up exactly there.
 
 End every turn that hands back to the user with exactly one of these lines
 (every gate's question and every AC/screen report included - check this
-before sending, it is not optional polish):
+before sending, it is not optional polish). 💾 only once the decision log
+exists: its "Resume with:" promises a `Resume` block. Until then end with the
+⛔ line (`no decision log yet`). Direct mode and an opinion-only answer keep no
+log and end with no save-point line:
 
 - `💾 Save point: /clear is safe. Resume with: resume <topic>`
 - `⛔ Don't /clear now: <why>. Next save point: <when>.`
@@ -500,7 +520,7 @@ continue:
 ```
 ## Resume
 - Status: open | done
-- Mode: fix | build | ui | think | improve
+- Mode: fix | build | ui | think (improve and contribute keep no log)
 - Yolo: on (only when on; see references/yolo.md)
 - Dev: on, since <trigger> (only when switched on reactively or by "with dev"/"no dev")
 - Screen: the current screen and the ones left, in order (UI mode only)
@@ -524,7 +544,8 @@ Then one entry per decision:
 - Seen: <path>:<lines> - <pattern> (code worth learning from; omit when none)
 ```
 
-Create the file on the first decision. Commit it with the work so it is
+Create the file at the first decision or the first change to a file or
+branch, never at the end. Commit it with the work so it is
 readable later from any device. Never push unless the user asks.
 
 ## Finish
