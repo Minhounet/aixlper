@@ -8,6 +8,7 @@ Usage:
     python3 scripts/validate_skills.py [skills-dir]
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -141,6 +142,16 @@ def validate_gemini_exclude(skill_dirs):
     return errors
 
 
+def validate_site(skill_dirs, page=Path("docs/index.html")):
+    """The public page (GitHub Pages) lists exactly the skills of the repo."""
+    if not page.is_file():
+        return []
+    shown = set(re.findall(r"/skills/([\w-]+)/SKILL\.md", page.read_text(encoding="utf-8")))
+    here = {d.name for d in skill_dirs}
+    return [f"{page}: skill {n} is missing" for n in sorted(here - shown)] + [
+        f"{page}: skill {n} doesn't exist" for n in sorted(shown - here)]
+
+
 def main():
     skills_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "skills")
     if not skills_dir.is_dir():
@@ -158,6 +169,7 @@ def main():
         all_errors.extend(errors)
         all_warnings.extend(warnings)
     all_errors.extend(validate_gemini_exclude(skill_dirs))
+    all_errors.extend(validate_site(skill_dirs))
 
     for w in all_warnings:
         print(f"WARNING: {w}")

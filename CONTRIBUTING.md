@@ -21,6 +21,7 @@ agents/                     # Gemini CLI agents, GENERATED from global/agents/ (
 scripts/                    # installers (install.sh, install-gemini.sh), validator, gemini_agents.py generator
 scripts/gemini-exclude.txt  # Claude-only skills the Gemini installer skips
 docs/                       # design log, saiban-orchestrator tutorials (EN, FR)
+docs/index.html             # the public page (GitHub Pages, from main /docs); lists every skill, checked by make validate
 ```
 
 ## Gemini CLI agents

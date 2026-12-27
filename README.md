@@ -2,6 +2,8 @@
 
 ![aixlper — agent skills for Claude Code, each one named after a courtroom cry](docs/assets/banner.webp)
 
+**[See the presentation page](https://minhounet.github.io/aixlper/)**
+
 Reusable AI agent **skills**, written once and used in both
 [Claude Code](https://code.claude.com) and [Gemini CLI](https://github.com/google-gemini/gemini-cli).
 Each skill is a `SKILL.md` under `skills/<name>/`, following the open

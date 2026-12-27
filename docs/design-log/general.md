@@ -487,3 +487,13 @@ marketplace.
   a risky word (`rm`, `git push`, `sudo`, `curl`...), which is also named in
   red. 3 of the 436 did. No warning is not a promise that it is safe: the
   list is short, and the description is Claude's own words.
+
+### A public page on GitHub Pages
+
+- Asked by the author. One hand-written file, `docs/index.html`, served by
+  GitHub Pages from `main`, folder `/docs`; `.nojekyll` so files are served as
+  they are. No build, no workflow, no outside font or script.
+- It follows the banner's style, and gives each skill's real state (tested,
+  new, draft) and what is unverified (Gemini CLI, `court-live` off Linux).
+- `make validate` fails when its list of skills differs from `skills/`. The
+  states are written by hand: update them with `docs/skill-status.md`.

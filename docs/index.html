@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aixlper: agent skills for Claude Code and Gemini CLI</title>
+<meta name="description" content="Agent skills that make an AI coding assistant work in small, checked steps. For Java first, with Claude Code and Gemini CLI.">
+<meta property="og:title" content="aixlper">
+<meta property="og:description" content="Agent skills that make an AI coding assistant work in small, checked steps.">
+<meta property="og:image" content="https://minhounet.github.io/aixlper/assets/banner.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<style>
+:root { --ink:#151515; --paper:#fffaf0; --red:#d81e17; --yellow:#ffc928; --blue:#1c3f8f; --soft:#574f45 }
+* { box-sizing:border-box }
+html { scroll-behavior:smooth }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
+body { margin:0; color:var(--ink); background:var(--paper); font:18px/1.55 system-ui,sans-serif }
+a { color:var(--blue) } img { display:block; width:100%; height:auto }
+:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+.in { max-width:1080px; margin:auto; padding:0 20px }
+.hero { background:var(--ink) } .hero img { max-width:1500px; margin:auto }
+.lead { padding-top:44px; padding-bottom:52px } h1 { font-size:clamp(30px,5vw,50px); line-height:1.1; letter-spacing:-.02em; margin:0 0 16px; max-width:19ch; text-wrap:balance }
+.lead p { font-size:20px; max-width:60ch; margin:0 0 26px }
+.go { display:inline-block; padding:12px 24px; margin:0 12px 10px 0; font-weight:700; text-decoration:none; border:3px solid var(--ink); color:var(--ink); background:#fff; box-shadow:5px 5px 0 var(--ink) }
+.go.first { background:var(--red); color:#fff } .go:hover { transform:translate(2px,2px); box-shadow:3px 3px 0 var(--ink) }
+section { padding:56px 0 } h2 { font-size:clamp(25px,3.6vw,36px); line-height:1.15; letter-spacing:-.01em; margin:0 0 14px; text-wrap:balance }
+h3 { font-size:20px; margin:34px 0 4px } p { margin:0 0 14px; max-width:68ch }
+.yellow { background:var(--yellow); border-block:4px solid var(--ink) } .yellow :focus-visible { outline-color:var(--ink) }
+.two { display:grid; gap:24px 36px; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)) } .two > * { min-width:0 } .two h3 { margin-top:10px }
+.cmd { position:relative; margin:10px 0 12px } pre { margin:0; padding:16px 92px 16px 16px; background:var(--ink); color:#fff6dc; font:15px/1.5 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+.cmd button { position:absolute; top:9px; right:9px; min-height:36px; padding:4px 13px; font:700 14px system-ui,sans-serif; color:var(--ink); background:var(--yellow); border:0; cursor:pointer } .cmd :focus-visible { outline-color:#fff }
+code { font:.9em ui-monospace,Menlo,Consolas,monospace; background:#0000000f; padding:1px 5px } .note { font-size:16px; color:var(--soft) } .yellow .note { color:#3b2c00 }
+dl { margin:0; border-top:3px solid var(--ink) } dl div { display:grid; grid-template-columns:230px 1fr 150px; gap:4px 22px; padding:13px 0; border-bottom:1px solid #cfc4b0 }
+dt a { font:700 17px ui-monospace,Menlo,Consolas,monospace } dd { margin:0 } .state { font-size:15px; font-weight:600; color:var(--soft) } .state.ok { color:#1b6a3a } .state.no { color:#b01710 }
+ol { list-style:none; counter-reset:n; padding:0; margin:26px 0 0 } ol li { counter-increment:n; position:relative; padding:0 0 22px 62px; max-width:74ch }
+ol li::before { content:counter(n); position:absolute; left:0; top:0; width:40px; height:40px; display:grid; place-items:center; font-weight:800; color:#fff; background:var(--red); border:3px solid var(--ink) }
+ol b { display:block; font-size:19px }
+.board { background:#20130f; color:#f8f4e9 } .board a { color:var(--yellow) } .board code { background:#ffffff1c } .board .note { color:#d9cbb8 } .board :focus-visible { outline-color:var(--yellow) }
+.board .two { align-items:start } .board img { border:3px solid #d9a441 } .board ul { padding-left:20px; margin:0 0 18px } .board li { margin-bottom:9px }
+.board pre { background:#0a0705; border:1px solid #6b5138 }
+footer { background:var(--ink); color:#e9e2d3; padding:34px 0; font-size:16px } footer a { color:var(--yellow); margin-right:22px; display:inline-block; padding:4px 0 }
+@media (max-width:700px) { body { font-size:17px } section { padding:42px 0 } dl div { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<header class="hero"><img src="assets/banner.webp" width="2000" height="1000" alt="A pig lawyer in a blue suit points and shouts “Objection!” at a surprised wolf in a red suit. Between them, an evidence card for the igiari-tdd skill."></header>
+<main>
+<div class="in lead">
+  <h1>Your AI writes code. These skills make it prove it.</h1>
+  <p>aixlper is a set of agent skills for Claude Code and Gemini CLI. They make the assistant work in small steps that you can check: one failing test at a time, a plan you approve, a review at the end. Mostly for Java.</p>
+  <a class="go first" href="#install">Install it</a><a class="go" href="https://github.com/Minhounet/aixlper">See it on GitHub</a>
+</div>
+
+<section class="yellow" id="install"><div class="in">
+  <h2>Install the skills</h2>
+  <div class="two">
+    <div><h3>Claude Code</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/Minhounet/aixlper/main/scripts/install.sh | bash</pre></div>
+      <p class="note">It copies the skills into <code>~/.claude/skills/</code>. Run it again to update.</p></div>
+    <div><h3>Gemini CLI</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/Minhounet/aixlper/main/scripts/install-gemini.sh | bash</pre></div>
+      <p class="note">Not checked on a real Gemini CLI yet. If it fails, please <a href="https://github.com/Minhounet/aixlper/issues">open an issue</a>.</p></div>
+  </div>
+  <h3>Then try it in a Java project</h3>
+  <div class="cmd"><pre>/igiari-tdd add a method that sums a list of ints</pre></div>
+  <p>It shows you a list of tests first. Then it writes one failing test, the smallest code that passes, and starts again. In Gemini CLI, describe the same task in your own words.</p>
+</div></section>
+
+<section id="skills"><div class="in">
+  <h2>The skills</h2>
+  <p>Many are named after a courtroom cry: <i>igiari</i> means “objection!” and <i>chottomatte</i> means “hold it!”. The last column says how far each one has come.</p>
+  <h3>Write Java</h3>
+  <dl>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/igiari-tdd/SKILL.md">igiari-tdd</a></dt><dd>Test-driven development, strictly one test at a time, with a refactoring step in every cycle.</dd><dd class="state ok">Most worked on</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/chottomatte-archi/SKILL.md">chottomatte-archi</a></dt><dd>Clean structure: the business code depends only on interfaces.</dd><dd class="state ok">Most worked on</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/kanpeki-fp/SKILL.md">kanpeki-fp</a></dt><dd>Functional style with Vavr: short methods, clear error paths, no hidden changes.</dd><dd class="state ok">Effect measured</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/kaizen-refactor/SKILL.md">kaizen-refactor</a></dt><dd>Safe refactoring of existing code, starting from what your IDE reports.</dd><dd class="state">New</dd></div>
+  </dl>
+  <h3>Find and check</h3>
+  <dl>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/tantei-debug/SKILL.md">tantei-debug</a></dt><dd>Finds where a bug is by cutting the suspect code in half, again and again, with a debugger.</dd><dd class="state">New, partly tested</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/yusaburi-mutation/SKILL.md">yusaburi-mutation</a></dt><dd>Breaks the code on purpose to see if your tests notice.</dd><dd class="state">New, tested once</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/shoko-playwright/SKILL.md">shoko-playwright</a></dt><dd>Checks a web screen in a real browser, one check per acceptance criterion.</dd><dd class="state">New</dd></div>
+  </dl>
+  <h3>Plan, run and automate</h3>
+  <dl>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/saiban-orchestrator/SKILL.md">saiban-orchestrator</a></dt><dd>Runs the whole process with the other skills and stops only for real decisions. Claude Code only.</dd><dd class="state">New, partly tested</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/objection-conception/SKILL.md">objection-conception</a></dt><dd>Keeps the design and the acceptance criteria of a ticket in files, linked to the code.</dd><dd class="state">New</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/tonosaman-deploy/SKILL.md">tonosaman-deploy</a></dt><dd>Builds a Java app and runs it in a local Docker or Podman container.</dd><dd class="state">New, partly tested</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/kurae-bash/SKILL.md">kurae-bash</a></dt><dd>Patterns for solid interactive command-line tools in bash.</dd><dd class="state">Partly measured</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/mujitsu-documentum/SKILL.md">mujitsu-documentum</a></dt><dd>Scripts for OpenText Documentum that are safe to run twice.</dd><dd class="state no">Draft, never run for real</dd></div>
+  </dl>
+</div></section>
+
+<section class="yellow" id="process"><div class="in">
+  <h2>Or let the orchestrator run the case</h2>
+  <p>In Claude Code, type <code>/saiban-orchestrator</code> with your request. It runs the process for you and comes back when the decision is yours.</p>
+  <ol>
+    <li><b>You say what you want</b>It picks the way of working: a fix, something new, a web screen, or design only.</li>
+    <li><b>You approve the plan</b>The design and the list of tests, before any code is written.</li>
+    <li><b>It works test by test</b>Each decision is written in a file, so you can stop and come back later.</li>
+    <li><b>A second agent reviews</b><code>kenji-reviewer</code> checks the work against the rules. It has no tool to edit files: it reports a problem, it doesn’t fix it.</li>
+    <li><b>You get a report</b>What was done, what was checked, and what was not.</li>
+  </ol>
+  <p>It needs its helper agents too, which the first command doesn’t install:</p>
+  <div class="cmd"><pre>git clone https://github.com/Minhounet/aixlper
+mkdir -p ~/.claude/agents
+cp aixlper/global/agents/*.md ~/.claude/agents/</pre></div>
+  <p>The step-by-step tutorial is in <a href="https://github.com/Minhounet/aixlper/blob/main/docs/tutorial-saiban.md">English</a> and in <a href="https://github.com/Minhounet/aixlper/blob/main/docs/tutorial-saiban.fr.md" lang="fr" hreflang="fr">français</a>.</p>
+</div></section>
+
+<section class="board" id="board"><div class="in">
+  <h2>Follow every chat on one live page</h2>
+  <div class="two">
+    <div>
+      <p><code>court-live</code> is a plugin for Claude Code. It opens a page on your own computer, beside the terminal.</p>
+      <ul>
+        <li>See which chat works, which one is finished, and which one waits for you.</li>
+        <li>Answer a question or a permission from the page, or from the terminal.</li>
+        <li>A warning names risky words in a command, such as <code>rm</code> or <code>git push</code>.</li>
+        <li>The hedgehog shouts when a chat needs you. The fox shouts when a review starts.</li>
+      </ul>
+      <div class="cmd"><pre>/plugin marketplace add Minhounet/aixlper
+/plugin install court-live@aixlper</pre></div>
+      <p class="note">It needs Python 3. <a href="https://github.com/Minhounet/aixlper#plugins-claude-code">How to start the page</a>. Tested on Linux only so far. The page listens on your computer only and its link holds a secret: don’t share it.</p>
+    </div>
+    <a href="assets/court-live.webp"><img src="assets/court-live.webp" width="1600" height="1696" loading="lazy" alt="The court-live page: a judge, a hedgehog lawyer and a fox prosecutor above two chats. One asks which rounding to use, the other asks permission for a command, with a warning that it contains rm. Opens the full picture."></a>
+  </div>
+</div></section>
+</main>
+<footer><div class="in"><a href="https://github.com/Minhounet/aixlper">GitHub</a><a href="https://github.com/Minhounet/aixlper/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/Minhounet/aixlper/issues">Report a problem</a></div></footer>
+<script>
+if (navigator.clipboard) for (const box of document.querySelectorAll(".cmd")) {
+  const b = document.createElement("button"), text = box.firstElementChild.textContent;
+  b.type = "button"; b.textContent = "Copy"; b.setAttribute("aria-live", "polite");
+  b.onclick = () => navigator.clipboard.writeText(text).then(() => "Copied", () => "Select it").then(t => { b.textContent = t; setTimeout(() => b.textContent = "Copy", 1800); });
+  box.append(b);
+}
+</script>
+</body>
+</html>

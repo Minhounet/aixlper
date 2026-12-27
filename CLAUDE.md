@@ -190,6 +190,7 @@ plugins/court-notify/             # Claude Code plugin: court-style desktop popu
 plugins/court-live/               # Claude Code plugin: live local page of the sessions (hooks write events, `court_live.py serve` shows them and takes answers)
 .claude-plugin/marketplace.json   # makes this repo a plugin marketplace (court-notify and court-live, so far)
 
+docs/index.html                   # public page (GitHub Pages serves main /docs): a skill added, renamed or whose state changes is updated here too
 docs/design-log.md                # index of the history; entries in docs/design-log/<skill>.md
 docs/skill-status.md              # detailed state of each skill (CLAUDE.md keeps one line each)
 evals/                            # cross-skill evals (scripts/eval_skill_chain.sh, make eval-chain)
