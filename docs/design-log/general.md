@@ -497,3 +497,8 @@ marketplace.
   new, draft) and what is unverified (Gemini CLI, `court-live` off Linux).
 - `make validate` fails when its list of skills differs from `skills/`. The
   states are written by hand: update them with `docs/skill-status.md`.
+
+### MIT licence
+
+- Asked by the author: the repo is public and says "install it", but had no
+  licence, so nobody could legally reuse it.

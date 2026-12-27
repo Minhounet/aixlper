@@ -126,3 +126,7 @@ When a process is known and you want it run for you, use the orchestrator:
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): testing, repo layout, Gemini agents, and the author's global config.
 - [`CLAUDE.md`](CLAUDE.md): design rules and the working agreement for maintaining both clients.
+
+## License
+
+[MIT](LICENSE).
