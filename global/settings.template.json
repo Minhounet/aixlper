@@ -30,6 +30,8 @@
       "Bash(diff:*)",
       "Bash(jq:*)",
       "Bash(git status)",
+      "Bash(git -C * status)",
+      "Bash(git -C * status --short)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
@@ -42,6 +44,9 @@
       "Bash(cat:*)",
       "Bash(curl:*)",
       "Bash(mkdir:*)"
+    ],
+    "ask": [
+      "Bash(git -C * * status*)"
     ],
     "deny": [
       "Bash(rm -rf:*)",

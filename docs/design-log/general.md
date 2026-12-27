@@ -459,3 +459,16 @@ marketplace.
   separate rule table: no difference.
 - First real run of v0.12.0: no chat shown twice at any refresh, plans
   approved inside their own card, and finished cards show the result line.
+
+### `git -C <folder> status` allowed in the settings template
+
+- Asked by the author: the dev helper runs it at each step, and it was about
+  a quarter of the permissions of the janken run (`Bash(git status)` doesn't
+  match it).
+- The allow rule alone is unsafe. `*` matches any text, so on Claude Code
+  2.1.358 `git -C X push origin status`, `git -C X branch -D status` and
+  `git -C X -c core.fsmonitor=<program> status` ran without a question.
+- So it goes with an `ask` rule, `Bash(git -C * * status*)`: one more word
+  between the folder and `status` asks again (`ask` wins over `allow`).
+  Checked with real commands: the two status forms run, the three above, a
+  tab in place of a space and a `$(...)` folder all ask. Keep the two together.
