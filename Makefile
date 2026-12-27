@@ -1,8 +1,14 @@
-.PHONY: validate eval eval-chain ci gemini-agents
+.PHONY: validate versions eval eval-chain ci gemini-agents
 
 validate:
 	python3 scripts/validate_skills.py skills
 	python3 scripts/gemini_agents.py --check
+	python3 -B scripts/versions.py --check
+	python3 -B -m unittest discover plugins/court-live
+
+# Gives a new version number to each skill or agent that changed. Run it before a commit.
+versions:
+	python3 -B scripts/versions.py
 
 # Regenerates agents/*.md (Gemini CLI copies) from global/agents/*.md.
 gemini-agents:

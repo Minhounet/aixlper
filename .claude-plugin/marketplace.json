@@ -11,6 +11,11 @@
       "name": "court-notify",
       "source": "./plugins/court-notify",
       "description": "Ace Attorney style desktop popup when Claude needs you or has finished."
+    },
+    {
+      "name": "court-live",
+      "source": "./plugins/court-live",
+      "description": "Follow your sessions live on a local web page, and answer them from it: what waits for you, who is working, the open cases."
     }
   ]
 }

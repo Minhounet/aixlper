@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<!-- Kept inside a circle: the native Windows toast crops the image to one. -->
+<g transform="translate(13 21) scale(.83)">
+<g transform="translate(-236 32) scale(1.42) translate(0 -22)"><g stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"><g fill="#4a3a32"><path d="M228 62L204 40L214 72Z"/><path d="M218 70L190 58L204 84Z"/><path d="M208 82L178 80L198 98Z"/><path d="M202 96L172 104L198 112Z"/><path d="M200 110L176 128L204 126Z"/><path d="M242 58L226 30L228 62Z"/><path d="M256 58L248 26L240 58Z"/><circle cx="236" cy="96" r="40"/></g>
+  <path d="M196 200q2-68 46-68t46 68z" fill="#27489c"/><path d="M236 134l10 14 10-14z" fill="#fff"/><path d="M243 144h7l4 28-8 8-7-8z" fill="#c4160c"/>
+  <path d="M238 66q34 0 40 28 14 2 14 9t-18 9q-10 16-34 16-26-4-26-32t24-30z" fill="#edcfa4"/><circle cx="292" cy="102" r="6" fill="#1d1a22"/>
+  <circle cx="258" cy="90" r="5" fill="#1d1a22"/><path d="M254 113q8 8 16-1z" fill="#8f1f1a"/>
+  <circle cx="224" cy="82" r="9" fill="#d8a878"/>
+  <circle cx="313" cy="136" r="8" fill="#edcfa4"/>
+<path d="M262 150l54-16" stroke-width="26"/></g><g fill="#4a3a32"><path d="M228 62L204 40L214 72Z"/><path d="M218 70L190 58L204 84Z"/><path d="M208 82L178 80L198 98Z"/><path d="M202 96L172 104L198 112Z"/><path d="M200 110L176 128L204 126Z"/><path d="M242 58L226 30L228 62Z"/><path d="M256 58L248 26L240 58Z"/><circle cx="236" cy="96" r="40"/></g>
+  <path d="M196 200q2-68 46-68t46 68z" fill="#27489c"/><path d="M236 134l10 14 10-14z" fill="#fff"/><path d="M243 144h7l4 28-8 8-7-8z" fill="#c4160c"/>
+  <path d="M238 66q34 0 40 28 14 2 14 9t-18 9q-10 16-34 16-26-4-26-32t24-30z" fill="#edcfa4"/><circle cx="292" cy="102" r="6" fill="#1d1a22"/>
+  <circle cx="258" cy="90" r="5" fill="#1d1a22"/><path d="M246 78l19 6" stroke="#4a3a32" stroke-width="4" stroke-linecap="round"/><path d="M254 113q8 8 16-1z" fill="#8f1f1a"/>
+  <circle cx="224" cy="82" r="9" fill="#d8a878"/>
+  <path d="M262 150l44-12" stroke="#27489c" stroke-width="16" stroke-linecap="round"/><circle cx="313" cy="136" r="8" fill="#edcfa4"/><path d="M316 134l17-5" stroke="#edcfa4" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g transform="translate(-3 5) rotate(-7 160 48)"><path d="M58 40L84 32 78 8 112 20 138 2 158 18 190 2 200 20 238 8 230 34 254 42 234 56 246 82 210 72 194 92 166 76 138 92 120 74 86 86 88 64 62 64 76 52Z" fill="#c4160c" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<text x="159" y="57" text-anchor="middle" font-family="Impact,'Arial Black','Liberation Sans',sans-serif" font-style="italic" font-weight="900" font-size="25" textLength="138" lengthAdjust="spacingAndGlyphs" fill="#fff">OBJECTION!</text></g></g></svg>

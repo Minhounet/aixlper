@@ -56,15 +56,56 @@ updates itself, but ships every skill, Claude-only ones included. Use one or the
 | Plugin | What it does |
 |---|---|
 | [`court-notify`](plugins/court-notify/notify.sh) | Desktop popup when Claude needs you (**🦔 NOT SO FAST!**) or has finished (**⚖️ Court adjourned.**). Windows toast (from WSL or native), macOS, `notify-send`, or a terminal bell. |
+| [`court-live`](plugins/court-live/court_live.py) | A live local web page beside the terminal: what waits for you, who is working (session and subagents), the open `docs/decisions/` cases. Answer permissions, questions and finished turns from it, or keep using the terminal. Needs `python3`. |
 
 ```
 /plugin marketplace add Minhounet/aixlper
 /plugin install court-notify@aixlper
+/plugin install court-live@aixlper
 ```
 
-On when installed; `/plugin disable court-notify` turns it off. Settings
+Each chat has its colour and an emoji for its subject, a dot pulses while it works, and chats of the
+same git repository (worktrees included) share one frame. The hedgehog shouts NOT SO FAST! over the page when a
+chat starts waiting for you, the fox OBJECTION! when `kenji-reviewer` starts.
+
+`court-live` records the sessions started after its install. This starts its page in the background
+(or finds the one already running) and prints the link to open; `down` instead of `up` stops it:
+
+```
+python3 "$(ls -td ~/.claude/plugins/cache/aixlper/court-live/*/ | head -1)court_live.py" up
+```
+
+With the author's global config (`scripts/install-global.sh`), none of this is needed: `ci` loads the plugin,
+starts the page and prints the link, and `court` prints it again. The page then also shows the LiteLLM
+gateway budget, when one is configured.
+
+Each session is a card you can fold. Folded (the default), it gives the state of the work: the task, the current
+step, a time bar (working, held for your answer, your turn), the cost, the skills and the helper agents. Unfolded,
+it adds the conversation. The page remembers what you unfolded.
+
+You can answer in the page or in the terminal: the first answer wins. Permissions and Claude's questions work
+well from the page. A free message at the end of a turn reaches Claude as a hook message, not as yours: Sonnet
+refused to take an approval from it. `chottomatte-archi` and `igiari-tdd` ask for their plans as questions, so you
+can approve or edit those from the page. Claude Code's own plan mode, and the next message after you press Esc, are for the
+terminal only. Start the server before the question comes; with no server,
+or with `--read-only`, nothing waits for the page.
+
+It listens on this machine only, and the link carries a secret that changes at each start: whoever has it can
+approve commands for you, so don't share it. The page shows its own version,
+and the version of each of this repo's skills and agents a session loaded: `v2`, `v1, v2 is out` (your copy is
+old), or `edited or newer` (not in the plugin's list). It is for Claude Code only. The events stay in
+`~/.claude/court-live/`: tool and file names, command
+descriptions, the start of prompts, questions and final messages. Nothing removes them for you: delete the
+folder whenever you like. The page has a courtroom style; start the server with `AIXLPER_NO_COURT=1` for a plain one.
+With the author's global config, the page also shows what each session cost and today's total, at Anthropic's
+list prices. If Claude Code's status bar runs another command, such as a company's budget display, the page
+shows that text in place of the budget bar. `AIXLPER_LIVE_HIDE=budget,cost` hides these figures.
+`AIXLPER_LIVE=off` stops the recording; `court_live.py --help` has the rest.
+It doesn't cover Gemini CLI, and native Windows is not tested.
+
+`court-notify` is on when installed; `/plugin disable court-notify` turns it off. Settings
 (`AIXLPER_NOTIFY=off` to mute, `AIXLPER_NO_COURT=1` for plain titles, ...):
-`bash <plugin dir>/notify.sh --help`. The Windows toast shows the plugin's `assets/objection.png`
+`bash <plugin dir>/notify.sh --help`. The Windows toast shows Harinezumi-bengoshi, the repo's hedgehog lawyer (`assets/objection.png`)
 (`AIXLPER_NOTIFY_ICON=<path>` for another image, `off` for none). Windows' Do not disturb hides the toasts.
 Native Windows (Claude started from PowerShell) is not tested yet.
 

@@ -181,12 +181,14 @@ global/settings.template.json     # public-safe; secrets injected at install
 global/agents/                    # Claude Code agents: source of truth (saiban-orchestrator Claude-only; the 4 helpers are also ported)
 agents/                           # Gemini CLI copies of the 4 helper agents, GENERATED: edit global/agents/, then make gemini-agents
 scripts/gemini_agents.py          # generates agents/ from global/agents/ (--check runs in make validate)
+scripts/versions.py               # numbers each skill and agent for the court-live page: run make versions before committing a change to one (make validate checks)
 scripts/install-gemini.sh         # Gemini CLI installer: skills (minus gemini-exclude.txt) + agents
 scripts/gemini-exclude.txt        # Claude-only skills install-gemini.sh skips (checked by make validate)
 scripts/retired-names.txt         # names a rename retired; the installers (install-gemini.sh too) remove them
 
 plugins/court-notify/             # Claude Code plugin: court-style desktop popup (Notification/Stop hooks)
-.claude-plugin/marketplace.json   # makes this repo a plugin marketplace (court-notify only, so far)
+plugins/court-live/               # Claude Code plugin: live local page of the sessions (hooks write events, `court_live.py serve` shows them and takes answers)
+.claude-plugin/marketplace.json   # makes this repo a plugin marketplace (court-notify and court-live, so far)
 
 docs/design-log.md                # index of the history; entries in docs/design-log/<skill>.md
 docs/skill-status.md              # detailed state of each skill (CLAUDE.md keeps one line each)
@@ -238,7 +240,8 @@ by the client — but there is a validate/test pipeline, the equivalent of
   `skills/<name>/SKILL.md` has well-formed frontmatter, exactly one
   `SKILL.md`, and frontmatter limited to the portable subset (flags
   Claude-only keys like `allowed-tools` unless the skill's description
-  says it's Claude-only).
+  says it's Claude-only). It also checks the Gemini agent copies and runs
+  the `court-live` plugin's unit tests.
 - `make eval` — runs `claude plugin eval` for every skill that has a
   `skills/<name>/evals/` directory (`case.yaml`/`prompt.md` + grader
   files), including a no-skill baseline comparison.
@@ -304,7 +307,7 @@ both sourced from this same repo:
   from a clone, `--link` on a development machine). The repo is also a plugin
   marketplace (`.claude-plugin/marketplace.json`), added with
   `/plugin marketplace add Minhounet/aixlper`; it lists only `court-notify`
-  so far (a hooks-only plugin, shareable without the author's global config).
+  and `court-live` so far (hooks-only plugins, shareable without the author's global config).
   The skills are not in it yet.
 - **Gemini CLI**: `scripts/install-gemini.sh` (curl one-liner or from a
   clone) copies `skills/` minus `scripts/gemini-exclude.txt` into
@@ -316,6 +319,15 @@ both sourced from this same repo:
 
 There is one copy of each skill, not a fork per client. The Gemini agents are
 generated, never hand-maintained.
+
+## Versions of skills and agents
+
+After a change to anything in `skills/<name>/` (except `evals/`) or
+`global/agents/`, run `make versions` and commit
+`plugins/court-live/versions.json` with it; `make validate` fails otherwise.
+No number is ever written by hand, nor in a `SKILL.md`. The board's own version
+is in its `plugin.json`: raise it when the plugin's code or page changes.
+`court-live` is Claude Code only, by decision.
 
 ## Keeping both clients working
 
@@ -370,6 +382,11 @@ manages the `ci` command (`claude --agent saiban-orchestrator --permission-mode
 acceptEdits`, plus the `saiban-orchestrator` skill appended to the system
 prompt when installed) in a marked `# >>> aixlper >>>` block of `~/.bashrc`, replaced
 in place on every run so it is never duplicated; `--no-shell` skips it.
+`ci` also loads the `court-live` plugin from a copy in
+`~/.claude/aixlper-plugins/` (never a link: a clone being edited must not
+change the running sessions' hooks) and starts its page (`court_live.py up`);
+`court` prints the link again. A new file in that plugin goes in the
+installer's `PLUGIN_FILES`.
 
 **Renaming a skill or agent:** add a line to `scripts/retired-names.txt`
 (never remove one). `install.sh` removes retired skills, and with `--link`
@@ -382,7 +399,8 @@ agents (a link deleted, a real file backed up first). `iterate` became
 model is currently configured (including a runtime downgrade some other
 mechanism persisted to `settings.json`) back to that pinned value — expected,
 since the template is the single source of truth for this key, but worth
-knowing before running the installer mid-session.
+knowing before running the installer mid-session. Only the machine's plugin
+choices (`KEPT_KEYS` in the installer) and a status bar that isn't this repo's own are carried over from the old file.
 
 Rules for anything added here:
 - **This repo is public.** No credential, no internal hostname, no real ticket

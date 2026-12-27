@@ -63,6 +63,23 @@ quand ce fichier existe, pour que le skill soit dans le contexte dès le
 départ : le préchargement `skills:` de l'agent est ignoré quand l'agent est
 la session principale (vérifié).
 
+`ci` charge aussi le plugin `court-live`, démarre sa page en arrière-plan si
+elle ne tourne pas encore, et affiche d'abord le lien : ouvre-le pour suivre
+la session et répondre depuis le navigateur. En plein écran (réglage de la
+config globale), Claude recouvre ce lien : tape `court` dans un autre terminal.
+`court` réaffiche le lien, `court
+down` arrête la page, et `AIXLPER_LIVE=off` désactive les deux. La page
+montre une carte par session : déplie-la pour lire la conversation et répondre.
+Elle affiche aussi le budget de la passerelle, si elle est configurée, le coût de
+chaque session et le total du jour. Ces coûts sont des estimations au tarif
+public d'Anthropic : `AIXLPER_LIVE_HIDE=budget,cost` (ou un seul des deux) les
+masque si ton entreprise a son propre affichage. Si c'est la barre d'état de
+Claude Code, l'installeur la garde, et la page affiche son texte à la place de
+la barre de budget. Variable à définir avant le démarrage de
+la page (`court down`, puis `ci`). Le plugin est
+une copie dans `~/.claude/aixlper-plugins/` : relance `install-global.sh` pour
+le mettre à jour.
+
 Deux réglages de coût, optionnels, lus par `ci` lui-même :
 
 - `AIXLPER_CI_EFFORT=high` (ou un autre niveau) ajoute `--effort` à chaque

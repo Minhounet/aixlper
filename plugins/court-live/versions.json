@@ -1,0 +1,57 @@
+{
+ "agents": {
+  "kenji-reviewer": [
+   "4cea37a8de27"
+  ],
+  "mokugeki-tester": [
+   "2146225c36b3"
+  ],
+  "saiban-orchestrator": [
+   "c6a95944b386"
+  ],
+  "shonin-dev": [
+   "06b75efb7707"
+  ],
+  "tantei-inspector": [
+   "808a93282e9c"
+  ]
+ },
+ "skills": {
+  "chottomatte-archi": [
+   "d32a2b2d3179"
+  ],
+  "igiari-tdd": [
+   "eb4b6d9a9723"
+  ],
+  "kaizen-refactor": [
+   "bd2fb865fa33"
+  ],
+  "kanpeki-fp": [
+   "118d6bcd4d61"
+  ],
+  "kurae-bash": [
+   "e0f33948ad08"
+  ],
+  "mujitsu-documentum": [
+   "079b67314137"
+  ],
+  "objection-conception": [
+   "c20371b33e20"
+  ],
+  "saiban-orchestrator": [
+   "79c0e5794ac4"
+  ],
+  "shoko-playwright": [
+   "f363ed568ec5"
+  ],
+  "tantei-debug": [
+   "df1bd27f9c01"
+  ],
+  "tonosaman-deploy": [
+   "e5549cc18cea"
+  ],
+  "yusaburi-mutation": [
+   "43e6ac709834"
+  ]
+ }
+}

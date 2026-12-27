@@ -313,3 +313,29 @@ existing constructor fields on the same class, the plan must say whether
 any validation rule already enforced on the siblings applies to the new
 one too — moving the catch from review time, where it costs a round trip,
 to plan time, where it costs nothing.
+
+## The structural plan's approval is asked as a question
+
+Asked by the author, right after the same change in `igiari-tdd` (see its log
+for the reason: a free message sent from the `court-live` page is refused as
+an approval, an answer to a question is not). Same wording: a question with
+choices where the client has a question tool, plain text otherwise, the whole
+plan inside the question, typed edits count as the go-ahead. A deviation is
+asked the same way. The page now keeps the plan's indentation.
+
+Checked with two real sessions (Sonnet, one run each, plain Java 21, the three
+Java skills loaded, answered from the page): "close a ticket, save the closure,
+email the customer". Both asked for the structure first, then for the test
+plan. One was approved as is; in the other the typed edit "Rename the email
+port to CustomerNotifier" was applied without a second structure question.
+Both committed every planned test, and the suites pass (9 and 7 tests). Not
+checked: the deviation question, a client with no question tool, Gemini CLI.
+
+Eval `plan-structure-first` (Sonnet, 5 runs, skill arm only), new text vs the
+text before it, same day: the approval gate (`criteria`) passed 5/5 with the
+new text. `spring-out-of-core` passed 1/5 new and 3/5 old, against 5/5 on
+2026-09-22. Read by hand, all ten plans name the in-memory repositories and
+keep Spring annotations out of the plan. The judge disagrees with itself on
+"wired at the composition root alongside the real one", which a plan that
+keeps the in-memory adapter for tests fails or passes at random. A grader
+defect most likely, not proven; left for the coming study of this skill.

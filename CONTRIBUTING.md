@@ -34,6 +34,13 @@ Claude Code only and is not ported, so in Gemini CLI the main session
 delegates to the helpers directly; their Gemini descriptions (in
 `scripts/gemini_agents.py`) say when and with what.
 
+## Versions
+
+After changing a skill (anything but its `evals/`) or an agent, run
+`make versions` and commit `plugins/court-live/versions.json` with it. It gives
+the next number to what changed, for the `court-live` page; `make validate`
+fails if you forget. Never write a version in a `SKILL.md`.
+
 ## Maintainer install
 
 ```bash
@@ -74,6 +81,16 @@ Leave every value empty and the env block collapses to telemetry alone, which
 is what a personal machine with no corporate gateway wants. Existing files are
 backed up to `.bak.<epoch>` before being replaced, re-running changes nothing if
 nothing differs, and `--dry-run` reports without writing.
+
+The same `litellm-budget.py` feeds the budget bar of the `court-live` page, and
+`cycle-cost.py` its costs. A new model needs its line in the `PRICES` table there.
+A status bar that is not `litellm-budget.py` is kept on install, not replaced.
+
+It also copies the `court-live` plugin to `~/.claude/aixlper-plugins/`, which
+`ci` loads. `settings.json` is generated from the template, except for the
+plugins you turned on or off with `/plugin` (`enabledPlugins`) and their
+marketplaces (`extraKnownMarketplaces`), which are kept. Any other setting you
+added by hand is only in the backup.
 
 `settings.template.json` also pins `model` to `opus[1m]`. Re-running the
 installer restores that value, so a temporary model override made outside this

@@ -265,6 +265,13 @@ before writing it.
 
 Present this list and wait for a single go-ahead (approve as-is, or the
 author edits/reorders/adds/removes entries) before touching test 1's RED.
+Ask for it **as a question with choices** when the client has a question
+tool, otherwise in plain text, ending your turn. The author may see only the
+question, not the message before it, so the question holds the whole list:
+one line per test, number, name and the code it contradicts. Two choices:
+approve and run every step, or change the plan (the author types what).
+Edits they give are the go-ahead too: apply them and start. A reply that
+neither approves nor edits is not one: answer it and ask again.
 This is the one and only pause for the whole task: once approved, run every
 cycle below straight through to the end without stopping again — the plan,
 not a per-test check-in, is the review point. Don't ask "should I write the
@@ -293,7 +300,8 @@ there?**
   signature or public surface changed; a test dropped, merged or added
   that changes what an acceptance criterion is proven by; anything outside
   the task. Show the deviation, why, and the option you recommend (state
-  it, never silently substitute), get a quick go-ahead, then resume
+  it, never silently substitute), get a quick go-ahead (a question with
+  choices, as for the plan), then resume
   straight through. This is the only other pause besides the initial one.
 
 In doubt, it's a stop: deciding is for changes the author would approve

@@ -63,14 +63,21 @@ constructor fields on the same class, check it against any
 validation/fail-fast rule already enforced on those siblings and say in the
 plan whether the same rule applies — don't leave it for review to notice.
 Present this and wait for one go-ahead — approve as-is, or the author edits
-the shape — before writing any implementation.
+the shape — before writing any implementation. Ask for it **as a question
+with choices** when the client has a question tool, otherwise in plain text,
+ending your turn. The author may see only the question, not the message
+before it, so the question holds the whole plan, one line per class,
+constructor and method as above. Two choices: approve the structure, or
+change it (the author types what). Edits they give are the go-ahead too:
+apply them and go on. A reply that neither approves nor edits is not one:
+answer it and ask again.
 
 This is the single pause for the structural shape of the task. Once
 approved, implement straight through without re-presenting the plan,
 unless implementation forces a real deviation (a signature that doesn't
 work once you're in the code, a dependency that turns out unnecessary, a
 port that needs an extra method) — then stop, show the deviation and why,
-get a quick go-ahead, and resume.
+get a quick go-ahead (a question with choices, as for the plan), and resume.
 
 This plan covers *structure*, not *test order*: if `igiari-tdd` is
 also loaded, its own upfront test-plan step comes next, listing the tests

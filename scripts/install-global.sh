@@ -40,7 +40,11 @@
 #     default);
 #   - only the MCP servers in ~/.claude/ci-mcp.json when that file exists
 #     (--strict-mcp-config), since every server's tools are re-sent on every
-#     call.
+#     call;
+#   - the court-live plugin, copied to ~/.claude/aixlper-plugins/, with its
+#     page started in the background and its link printed first
+#     (AIXLPER_LIVE=off: neither).
+# The `court` command prints that link again; `court down` stops the page.
 # It lives in a block between "# >>> aixlper >>>" and "# <<< aixlper <<<":
 # re-running replaces that block in place, so it is never duplicated, and
 # nothing else in the file is touched.
@@ -105,6 +109,11 @@ fi
 for agent in "$SRC_DIR"/agents/*.md; do
   [ -e "$agent" ] && CONFIG_FILES+=("agents/$(basename "$agent")")
 done
+
+# The plugin `ci` loads, as "<source under the repo>" -> aixlper-plugins/. A copy
+# and not a link: working on the plugin in a clone must not change the page and
+# the hooks of the sessions running meanwhile.
+PLUGIN_FILES=(.claude-plugin/plugin.json hooks/hooks.json court_live.py index.html versions.json)
 
 TEMPLATE="$SRC_DIR/settings.template.json"
 [ -f "$TEMPLATE" ] || die "missing $TEMPLATE"
@@ -224,6 +233,19 @@ for f in "${CONFIG_FILES[@]}"; do
   fi
 done
 
+# No backup here: these are program files, never hand-edited configuration.
+for f in "${PLUGIN_FILES[@]}"; do
+  src="$SRC_DIR/../plugins/court-live/$f"
+  dest="$TARGET_DIR/aixlper-plugins/court-live/$f"
+  [ -f "$src" ] || die "missing $src"
+  if [ -f "$dest" ] && cmp -s "$src" "$dest"; then
+    act "court-live/$f unchanged"
+  else
+    act "write court-live/$f"
+    [ "$DRY_RUN" -eq 1 ] || { mkdir -p "$(dirname "$dest")"; cp "$src" "$dest"; }
+  fi
+done
+
 # settings.json is generated, not copied, so the template can stay secret-free.
 settings_dest="$TARGET_DIR/settings.json"
 rendered="$(
@@ -235,6 +257,41 @@ rendered="$(
     fi
   done < "$TEMPLATE"
 )"
+
+# The rest of the file comes from the template, but which plugins are on is this
+# machine's own choice (/plugin install writes it here), so it is carried over.
+# Pure sed, so it reads the layout Claude Code writes: two-space indent, the key
+# and its closing brace on lines of their own, or an object on a single line.
+KEPT_KEYS=(enabledPlugins extraKnownMarketplaces)
+kept="" kept_names="" not_kept=""
+if [ -f "$settings_dest" ]; then
+  for key in "${KEPT_KEYS[@]}"; do
+    case "$rendered" in *"\"$key\""*) continue ;; esac   # the template decides it
+    block="$(sed -n -e "/^  \"$key\": {.*}[[:space:]]*,\{0,1\}[[:space:]]*\$/{p;q;}" \
+      -e "/^  \"$key\": {[[:space:]]*\$/,/^  }/p" "$settings_dest" | tr -d '\r')"
+    case "$block" in
+      "") if grep -q "\"$key\"" "$settings_dest"; then not_kept+=" $key"; fi ;;
+      *"}"|*"},") kept+=$'\n'"${block%,},"; kept_names+=" $key" ;;
+      *) not_kept+=" $key" ;;
+    esac
+  done
+fi
+# A status bar that isn't this repo's own (a company's budget display, say)
+# stays, in place of the template's.
+if [ -f "$settings_dest" ]; then
+  bar="$(sed -n -e '/^  "statusLine": {.*}[[:space:]]*,\{0,1\}[[:space:]]*$/{p;q;}' \
+    -e '/^  "statusLine": {[[:space:]]*$/,/^  }/p' "$settings_dest" | tr -d '\r')"
+  case "$bar" in
+    *litellm-budget.py*) ;;
+    "") if grep -q '"statusLine"' "$settings_dest" && ! grep -q 'litellm-budget.py.*--statusline' "$settings_dest"; then
+          not_kept+=" statusLine"; fi ;;
+    *"}"|*"},") rendered="$(printf '%s\n' "$rendered" | sed '/^  "statusLine": {[[:space:]]*$/,/^  }/d')"
+      kept+=$'\n'"${bar%,},"; kept_names+=" statusLine" ;;
+    *) not_kept+=" statusLine" ;;
+  esac
+fi
+# Right after the opening brace: the template's own keys always follow.
+[ -z "$kept" ] || rendered="{$kept${rendered#\{}"
 
 case "$rendered" in
   *@@*) die "unexpanded placeholder left in settings.json - refusing to write" ;;
@@ -284,7 +341,15 @@ function ci {
   [ -n \"\${AIXLPER_CI_EFFORT:-}\" ] && extra+=(--effort \"\$AIXLPER_CI_EFFORT\")
   local mcp=\"\$HOME/.claude/ci-mcp.json\"
   [ -f \"\$mcp\" ] && extra+=(--strict-mcp-config --mcp-config \"\$mcp\")
+  local live=\"\$HOME/.claude/aixlper-plugins/court-live\"
+  if [ \"\${AIXLPER_LIVE:-}\" != off ] && [ -f \"\$live/court_live.py\" ] && command -v python3 >/dev/null 2>&1; then
+    extra+=(--plugin-dir \"\$live\")
+    python3 \"\$live/court_live.py\" up >&2 || true
+  fi
   claude --agent saiban-orchestrator --permission-mode acceptEdits \"\${extra[@]}\" \"\$@\"
+}
+function court {
+  python3 \"\$HOME/.claude/aixlper-plugins/court-live/court_live.py\" \"\${@:-up}\"
 }
 $RC_END"
 if [ "$NO_SHELL" -eq 0 ]; then
@@ -317,6 +382,8 @@ fi
 # ---------------------------------------------------------------------- report
 
 say ""
+[ -z "$kept_names" ] || say "Kept from your settings.json:$kept_names"
+[ -z "$not_kept" ] || say "WARNING: could not read$not_kept in your settings.json (unusual layout), so NOT kept. Copy it back from the .bak file (or enable the plugins again)."
 if [ -z "$auth_token$base_url$http_proxy_val" ]; then
   say "No gateway/proxy values found - generated a plain config."
   say "To add them: cp global/aixlper.env.example $ENV_FILE && chmod 600 $ENV_FILE"

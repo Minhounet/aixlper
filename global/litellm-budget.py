@@ -5,6 +5,7 @@ Modes:
   --statusline  render one status-bar line (status-line JSON arrives on stdin)
   --hook        emit SessionStart hook JSON injecting the budget into Claude's context
   --show        human-readable one-off check
+  --json        the figures for another program (court-live's page); null without a gateway
   --refresh     refresh the cache only (used for the status line's background refresh)
 """
 
@@ -179,12 +180,31 @@ def mode_show():
     return 0
 
 
+def mode_json():
+    out = None
+    if all(credentials()):
+        info = load(blocking_timeout=6)
+        if info is None:
+            out = {"available": False}
+        else:
+            spend, cap, pct, reset_local, duration = summarize(info)
+            level = "none" if pct is None else "critical" if pct >= CRIT_PCT else "warn" if pct >= WARN_PCT else "ok"
+            _, age = cached()
+            out = {"available": True, "spend": spend, "cap": cap, "pct": pct, "level": level,
+                   "window": duration, "resets_at": reset_local.timestamp() if reset_local else None,
+                   "as_of": time.time() - (age or 0)}
+    json.dump(out, sys.stdout)
+    print()
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "--show"
     if mode == "--statusline":
         mode_statusline()
     elif mode == "--hook":
         mode_hook()
+    elif mode == "--json":
+        mode_json()
     elif mode == "--refresh":
         fetch()
     else:

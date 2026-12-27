@@ -27,7 +27,7 @@ about a skill, grep its name across `docs/design-log/`.
 | `design-log/tantei-debug.md` | `tantei-debug` |
 | `design-log/mujitsu-documentum.md` | `mujitsu-documentum` |
 | `design-log/tokens.md` | Token cost across the repo: progressive disclosure, output discipline, `global/cycle-cost.py`, where a run's cost goes. Its first section also holds, as `###` subsections, the Java eval-suite runs and their grader-defect history, the permission allowlist, and early `igiari-tdd` history (split mode, delegated run, the audit script) |
-| `design-log/general.md` | Cross-skill: the usefulness ablation (`gyakuten-ddd`, `kurae-bash`, `kanpeki-fp`; the only `kurae-bash` entry), the cross-skill eval, Gemini CLI support |
+| `design-log/general.md` | Cross-skill: the usefulness ablation (`gyakuten-ddd`, `kurae-bash`, `kanpeki-fp`; the only `kurae-bash` entry), the cross-skill eval, Gemini CLI support, the `court-live` plugin |
 
 **Adding an entry:** append a `## <skill>: <what changed>` section to the end
 of the matching file. A new skill gets its own file and a row here. Don't

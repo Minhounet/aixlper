@@ -60,6 +60,21 @@ when that file exists, so the skill is in context from the start: the
 agent's `skills:` preload is ignored when the agent is the main session
 (checked).
 
+`ci` also loads the `court-live` plugin, starts its page in the background
+when it isn't running, and prints the link first: open it to follow the
+session and answer from the browser. When Claude runs full screen (the global
+config sets it), it covers that link: type `court` in another terminal.
+`court` prints the link again, `court
+down` stops the page, and `AIXLPER_LIVE=off` leaves both out. The
+page shows one card per session: unfold it to read the conversation and reply.
+It also shows the gateway budget, when one is configured, what each session
+cost and today's total. Those costs are estimates at Anthropic's list prices:
+`AIXLPER_LIVE_HIDE=budget,cost` (or only one of the two) hides them where your
+company has its own display. If that display is Claude Code's status bar, the
+installer keeps it, and the page shows its text in place of the budget bar. Set the variable before the page starts (`court down`, then
+`ci`). The plugin is a
+copy in `~/.claude/aixlper-plugins/`: re-run `install-global.sh` to update it.
+
 Two opt-in cost settings, both read by `ci` itself:
 
 - `AIXLPER_CI_EFFORT=high` (or any level) adds `--effort` to every `ci`

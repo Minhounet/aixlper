@@ -26,6 +26,8 @@ Third calibration run (`docs/design-log.md`, `--runs 5`, both models): combined 
 - Combined across all 7 samples that day: `criteria` passed 5/7 (0.71) — consistent with the 0.76 calibrated baseline within sampling noise. The two back-to-back fails were a short unlucky streak, not a regression from the new rule.
 - `spring-out-of-core`'s new in-memory-adapter check held up on every sample: the response consistently named `InMemoryTicketRepository`/`InMemoryAuditLogWriter` unprompted, confirming the model picks up the new `SKILL.md` rule even though the prompt never mentions tests.
 
+**2026-12-26: `spring-out-of-core` is unreliable (Sonnet, `--runs 5`).** 1/5 on the current `SKILL.md`, 3/5 on the previous one, while all ten plans name the in-memory repositories. The judge splits on "wired at the composition root alongside the real Postgres-backed one". Fix that wording before trusting the case score (`criteria` passed 5/5).
+
 Cost for the 2026-09-22 smoke test: $0.34 + $0.33 + $0.90 = **$1.57** (7 runs total, Sonnet only, `--ablation none`).
 
 ## `invert-nondeterministic-dependency` — grader on its third revision

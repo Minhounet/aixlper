@@ -28,36 +28,40 @@ CHAIN = ("chottomatte-archi", "igiari-tdd", "kanpeki-fp")
 
 # USD per million tokens: (input, output, cache read). Cache writes are
 # priced from input: 1.25x for the 5-minute TTL, 2x for the 1-hour one.
-# Anthropic first-party rates as of 2026-09-25. Matched by prefix, most
-# specific first, so a dated suffix (claude-haiku-4-5-20251001) still matches.
-PRICES_AS_OF = "2026-09-25"
-PRICES = [
-    ("claude-fable-5-1", 10.0, 50.0, 0.25),
-    ("claude-mythos-5-1", 10.0, 50.0, 0.25),
-    ("claude-fable-5", 10.0, 50.0, 1.0),
-    ("claude-mythos-5", 10.0, 50.0, 1.0),
-    ("claude-opus-5-5", 4.0, 20.0, 0.20),
-    ("claude-opus-5", 5.0, 25.0, 0.50),
-    ("claude-opus-4", 5.0, 25.0, 0.50),
-    ("claude-sonnet-5-5", 2.0, 10.0, 0.20),
-    ("claude-sonnet-5", 2.0, 10.0, 0.20),
-    ("claude-sonnet-4", 3.0, 15.0, 0.30),
-    ("claude-haiku-4-5", 1.0, 5.0, 0.10),
-]
+# Anthropic first-party rates. A model must be listed: taking the price of an
+# older one with a similar name gives a wrong figure that looks right.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
+PRICES_AS_OF = "2026-12-26"
+PRICES = {
+    "fable-5-2": (8.0, 40.0, 0.20), "mythos-5-2": (8.0, 40.0, 0.20),
+    "fable-5-1": (10.0, 50.0, 0.25), "mythos-5-1": (10.0, 50.0, 0.25),
+    "fable-5": (10.0, 50.0, 1.0), "mythos-5": (10.0, 50.0, 1.0),
+    "opus-5-6": (4.0, 20.0, 0.20), "opus-5-5": (4.0, 20.0, 0.20),
+    "opus-5": (5.0, 25.0, 0.50), "opus-4-8": (5.0, 25.0, 0.50),
+    "opus-4-7": (5.0, 25.0, 0.50), "opus-4-6": (5.0, 25.0, 0.50),
+    "opus-4-5": (5.0, 25.0, 0.50), "opus-4-1": (15.0, 75.0, 1.50),
+    "sonnet-5-6": (2.0, 10.0, 0.10), "sonnet-5-5": (2.0, 10.0, 0.10),
+    "sonnet-5": (2.0, 10.0, 0.20), "sonnet-4-6": (3.0, 15.0, 0.30),
+    "sonnet-4-5": (3.0, 15.0, 0.30),
+    "haiku-5-5": (0.10, 0.50, 0.01), "haiku-4-5": (1.0, 5.0, 0.10),
+}
+# Another price for the whole request once its prompt is over this many tokens.
+LONG_PROMPT = {"haiku-5-5": (100_000, (0.50, 2.50, 0.05))}
 FAST_MULTIPLIER = 2.0
 
 COUNTERS = ("input", "write_5m", "write_1h", "read", "output")
 
 
-def rate(model):
-    for prefix, inp, out, read in PRICES:
-        if model.startswith(prefix):
-            return inp, out, read
-    return None
+def rate(model, prompt=0):
+    # A gateway may add a provider before the name; a date or a tag may follow it.
+    name = re.search(r"claude-([a-z]+-\d+(?:-\d{1,2})?)(?!\d)", model)
+    name = name and name.group(1)
+    limit, long_rate = LONG_PROMPT.get(name, (0, None))
+    return long_rate if long_rate and prompt > limit else PRICES.get(name)
 
 
 def cost(model, tokens, speed):
-    r = rate(model)
+    r = rate(model, sum(tokens[c] for c in COUNTERS if c != "output"))
     if r is None:
         return None
     inp, out, read = r
@@ -77,13 +81,17 @@ def tokens_of(usage):
             "output": usage.get("output_tokens", 0) or 0}
 
 
+def parsed(lines):
+    for line in lines:
+        try:
+            yield json.loads(line)
+        except ValueError:
+            continue
+
+
 def records(path):
     with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            try:
-                yield json.loads(line)
-            except ValueError:
-                continue
+        yield from parsed(fh)
 
 
 def ts(rec):
@@ -125,8 +133,12 @@ def skill_loaded(rec, names):
 
 def responses(path, sub_agent):
     """One entry per API response: a response split over several lines shares its id."""
+    return responses_in(records(path), sub_agent)
+
+
+def responses_in(recs, sub_agent):
     seen = set()
-    for rec in records(path):
+    for rec in recs:
         msg = rec.get("message") or {}
         if rec.get("type") != "assistant" or "usage" not in msg:
             continue
@@ -137,8 +149,70 @@ def responses(path, sub_agent):
         if key in seen:
             continue
         seen.add(key)
-        yield {"t": ts(rec), "model": model, "sub": sub_agent,
+        yield {"id": key, "t": ts(rec), "model": model, "sub": sub_agent,
                "speed": msg["usage"].get("speed"), "tokens": tokens_of(msg["usage"])}
+
+
+def subagents(path):
+    return sorted((path.parent / path.stem / "subagents").rglob("*.jsonl"))
+
+
+class Meter:
+    """The cost of the recent sessions, asked for again and again (court-live's
+    page): each transcript is read once, then only what was added to it."""
+
+    def __init__(self, projects=PROJECTS):
+        self.projects, self.files = projects, {}
+
+    def follow(self, path):
+        f = self.files.get(path)
+        size = path.stat().st_size
+        if f is None or size < f["at"]:
+            f = self.files[path] = {"at": 0, "calls": {}, "claude": 0.0, "title": ""}
+        if size == f["at"]:
+            return f
+        with open(path, "rb") as fh:
+            fh.seek(f["at"])
+            new = fh.read()
+        new = new[:new.rfind(b"\n") + 1]  # the last line may still be being written
+        f["at"] += len(new)
+        # Parsing is the slow part, and most lines hold no figure.
+        recs = list(parsed(l for l in new.splitlines() if any(k in l for k in (b'"usage"', b'"cost-state"', b'"ai-title"'))))
+        for r in responses_in(recs, False):
+            if r["t"]:
+                f["calls"].setdefault(r["id"], (r["t"].timestamp(), cost(r["model"], r["tokens"], r["speed"])))
+        for rec in recs:
+            if rec.get("type") == "cost-state":
+                f["claude"] = rec.get("totalCostUSD") or 0.0
+            elif rec.get("type") == "ai-title":  # the name Claude Code gives the chat
+                f["title"] = str(rec.get("aiTitle") or "")
+        return f
+
+    def read(self, now, hours=24):
+        """Per session since its start, and all sessions together since midnight."""
+        midnight = datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        sessions, today, background, chats = {}, {}, 0.0, 0
+        for path in self.projects.glob("*/*.jsonl"):
+            try:
+                if path.stat().st_mtime < min(midnight, now - hours * 3600):
+                    continue
+                files = [self.follow(p) for p in [path, *subagents(path)]]
+            except OSError:
+                continue
+            calls = {k: v for f in files for k, v in f["calls"].items()}
+            usd = sum(c or 0 for _, c in calls.values())
+            # Claude Code's own figure comes late, but counts background calls too.
+            extra = max(0.0, files[0]["claude"] - usd)
+            sessions[path.stem] = {"usd": usd + extra, "unknown": any(c is None for _, c in calls.values()),
+                                   "title": files[0]["title"]}
+            recent = {k: v for k, v in calls.items() if v[0] >= midnight}
+            today.update(recent)  # by response: a forked session repeats its parent's
+            chats += bool(recent)
+            if len(recent) == len(calls):
+                background += extra
+        return {"sessions": sessions, "today": {
+            "usd": sum(c or 0 for _, c in today.values()) + background, "chats": chats,
+            "unknown": any(c is None for _, c in today.values())}}
 
 
 def find_session(arg):
@@ -177,7 +251,7 @@ def analyse(path, names, whole):
         start = before[-1] if before else loads[0][0]
 
     resp = list(responses(path, False))
-    for sub in sorted((path.parent / path.stem / "subagents").glob("*.jsonl")):
+    for sub in subagents(path):
         resp += list(responses(sub, True))
     resp = [r for r in resp if r["t"] and (start is None or r["t"] >= start)]
 
