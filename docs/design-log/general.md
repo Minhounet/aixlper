@@ -472,3 +472,18 @@ marketplace.
   between the folder and `status` asks again (`ask` wins over `allow`).
   Checked with real commands: the two status forms run, the three above, a
   tab in place of a space and a `$(...)` folder all ask. Keep the two together.
+
+### Short titles, and permissions read in one line
+
+- A session started with `--agent`, as `ci` does, gets no title from Claude
+  Code (none in its transcript), so its card showed the raw first message. The
+  page now makes one: the first clause, 64 characters at most. A real title
+  wins when there is one. Unfolded, the card gives the first message; 500
+  characters of it are kept instead of 120.
+- A permission shows one line: Claude's description, or else how the command
+  starts, without the leading `cd` and with long paths cut. Of 436 real
+  commands from two runs, only 104 had a description.
+- The whole command is one click away, open at once when it is short or holds
+  a risky word (`rm`, `git push`, `sudo`, `curl`...), which is also named in
+  red. 3 of the 436 did. No warning is not a promise that it is safe: the
+  list is short, and the description is Claude's own words.

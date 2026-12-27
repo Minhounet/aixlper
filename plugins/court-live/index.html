@@ -57,6 +57,8 @@ label.opt .soft { display:block }
 .bar { position:relative; height:16px; margin:12px 0 4px; border-radius:4px; overflow:hidden; background:var(--line) }
 .bar i { position:absolute; top:0; bottom:0; min-width:2px } .bar .b-working { background:var(--work) } .bar .b-waiting  { background:var(--wait) } .bar .b-your_turn, .bar .b-error { background:var(--turn) }
 .step { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+summary { cursor:pointer; padding:8px 0; font-weight:600; font-size:15px } details { margin-top:4px }
+.risk { color:var(--wait); font-weight:600 }
 .fold { min-height:34px; padding:3px 14px; font-size:14px }
 .legend { margin-top:20px; display:flex; flex-wrap:wrap; gap:2px 18px } .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px }
 .facts { display:flex; flex-wrap:wrap; gap:2px 20px; margin-top:8px } .facts .soft:empty { display:none }
@@ -252,7 +254,7 @@ const emoji = text => (EMOJIS.find(([, words]) => words.test(text.toLowerCase())
 function dress(sessions) {
   giveHues(sessions);
   for (const s of sessions) {
-    const title = costs && costs.sessions[s.id] && costs.sessions[s.id].title, sign = emoji((title || "") + " " + s.task);
+    const title = costs && costs.sessions[s.id] && costs.sessions[s.id].title, own = emoji(title || s.title), sign = own === "💬" ? emoji(s.task) : own;
     document.querySelectorAll(`[data-title="${s.id}"]`).forEach(n => { if (title && n.textContent !== title) n.textContent = title; });
     document.querySelectorAll(`[data-chat="${s.id}"]`).forEach(n => {
       n.style.setProperty("--chat", HUES[hues[s.id]]);
@@ -320,9 +322,15 @@ function permissionForm(w) {
   const all = () => [yes, no];
   const yes = button("Allow once", "main", () => send(w.id, { allow: true }, note, all()));
   const no = button("Refuse", "", () => send(w.id, { allow: false, text: why.value }, note, all()));
-  const input = Object.entries(w.input).flatMap(([k, v]) =>
+  const same = v => typeof v === "string" && v.replace(/\s+/g, " ").trim() === w.about;
+  const input = Object.entries(w.input).filter(([k, v]) => k !== "description" || !same(v)).flatMap(([k, v]) =>
     [el("div", "soft key", k), el("pre", "", typeof v === "string" ? v : JSON.stringify(v, null, 2))]);
-  return [...input, why, el("div", "acts", yes, no, note)];
+  // One line says what it is for; the whole of it is a click away, and open at once
+  // when it is short or holds a word worth a look.
+  const text = Object.values(w.input).filter(v => !same(v)).map(v => typeof v === "string" ? v : JSON.stringify(v, null, 2)).join("\n"), lines = text.split("\n").length;
+  const full = el("details", "", el("summary", "", "Everything it will do" + (lines > 1 ? " (" + lines + " lines)" : "")), ...input);
+  full.open = w.risks.length > 0 || !w.about || (lines <= 3 && text.length <= 200);
+  return [w.risks.length ? el("p", "risk", "⚠ Look closely, it contains: " + w.risks.join(", ")) : "", full, why, el("div", "acts", yes, no, note)];
 }
 function questionForm(w) {
   const note = el("span", "soft"), reads = [];
@@ -358,8 +366,8 @@ function replyForm(r) {
 function ask(w) {
   const label = w.kind === "permission" ? "🔒 Permission to give" : "❓ Question to answer";
   return el("div", "ask", el("div", "row", el("span", "tag", label), clock(w.since)),
-    w.id && w.kind === "question" ? "" : el("p", "big", w.text || "See the terminal"),
-    el("p", "soft", "Asked by " + w.who + (w.id ? "" : " · answer in the terminal")),
+    w.id && w.kind === "question" ? "" : el("p", "big", w.about || w.text || "See the terminal"),
+    el("p", "soft", "Asked by " + w.who + (w.about ? " · " + w.text.split(" · ")[0] : "") + (w.id ? "" : " · answer in the terminal")),
     ...(!w.id ? [] : w.kind === "question" ? questionForm(w) : permissionForm(w)));
 }
 const versioned = (name, v) => v ? name + " (" + v + ")" : name;
@@ -416,7 +424,7 @@ function placeAsks(sessions) {
   for (const key of asks.keys()) if (!now.has(key)) asks.delete(key);
 }
 function sessionCard(s) {
-  const state = s.waits.length ? "waiting" : s.shown === "waiting" ? s.state : s.shown, { card, top, rest } = shell(s), title = el("p", "task", s.task || "No message yet");
+  const state = s.waits.length ? "waiting" : s.shown === "waiting" ? s.state : s.shown, { card, top, rest } = shell(s), title = el("p", "task", s.title || "No message yet");
   title.dataset.title = s.id;
   const call = s.floor.map(a => a.call).find(Boolean), helpers = s.floor.filter(a => !a.main);
   const step = s.waits.length ? "" : call ? call.detail || call.tool : state === "working" ? "Thinking" : (s.text || "").replace(/^\s*(?:[-*#>]+|\d+\.)\s+|\*\*|`/g, "");
@@ -424,7 +432,7 @@ function sessionCard(s) {
   bar.dataset.session = s.id; bar.setAttribute("role", "img"); time.dataset.time = s.id; cost.classList.add("soft");
   const toggle = button("", "fold", () => { opened.has(s.id) ? opened.delete(s.id) : opened.add(s.id); foldAll(); });
   const more = el("div", "more", el("div", "soft", "Session " + s.id.slice(0, 8)),
-    s.prompt && el("p", "soft", "You: " + s.prompt), s.reply ? el("pre", "said", s.reply.message) : s.text && el("p", "", s.text),
+    s.task && el("p", "soft", "Your first message: " + s.task), s.prompt && s.prompt !== s.task && el("p", "soft", "You, last: " + s.prompt), s.reply ? el("pre", "said", s.reply.message) : s.text && el("p", "", s.text),
     ...(s.reply ? replyForm(s.reply) : []),
     s.floor.length ? el("ul", "", ...s.floor.map(agentLine)) : "");
   top.replaceChildren(title, ...(s.waits.length ? [] : [el("div", "row",

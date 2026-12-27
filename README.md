@@ -65,7 +65,7 @@ updates itself, but ships every skill, Claude-only ones included. Use one or the
 ```
 
 Each chat has its colour and an emoji for its subject, a dot pulses while it works, and chats of the
-same git repository (worktrees included) share one frame. The hedgehog shouts NOT SO FAST! over the page when a
+same git repository (worktrees included) share one frame. A permission shows one line and names risky words such as `rm`; the whole command is a click away. The hedgehog shouts NOT SO FAST! over the page when a
 chat starts waiting for you, the fox OBJECTION! when `kenji-reviewer` starts.
 
 `court-live` records the sessions started after its install. This starts its page in the background

@@ -134,6 +134,44 @@ def version_of(kind, name, cwd):
     return ""
 
 
+OPENING = re.compile(r"(?i)^(?:please|can you|could you|i want you to|i would like you to|s'il te pla[iî]t|peux-tu|tu peux)[\s,]+")
+
+
+def heading(message):
+    """A short title from the first message: a session started with an agent, as
+    `ci` does, gets none from Claude Code."""
+    text = OPENING.sub("", " ".join(message.split()))
+    for end in re.finditer(r"[.!?;,](?=\s|$)| \(", text):
+        if end.start() >= 12 and " " in text[:end.start()]:
+            text = text[:end.start()]
+            break
+    if len(text) > 64:
+        text = text[:64].rsplit(" ", 1)[0].rstrip(" ,:;") + "…"
+    return text[:1].upper() + text[1:]
+
+
+# Worth a look before allowing. Finding none proves nothing.
+RISKS = {"rm": r"\brm\s", "sudo": r"\bsudo\b", "git push": r"\bgit\b[^\n;&|]*\spush\b",
+         "git reset --hard": r"\breset\s+--hard\b", "git clean": r"\bgit\b[^\n;&|]*\sclean\s", "branch -D": r"\bbranch\s+-D\b",
+         "--force": r"--force\b", "curl": r"\bcurl\b", "wget": r"\bwget\b", "ssh": r"\b(?:ssh|scp|rsync)\s",
+         "chmod": r"\bch(?:mod|own)\s", "kill": r"\bp?kill(?:all)?\s", "dd": r"\bdd\s+if=", "eval": r"\beval\s",
+         "a script sent to a shell": r"\|\s*(?:ba|z)?sh\b", "find -delete": r"\s-delete\b"}
+
+
+def gist(tool, args):
+    """One line on what a permission is for, and the risky words in the command."""
+    command = str(args.get("command") or "")
+    if command:
+        risks = [name for name, pattern in RISKS.items() if re.search(pattern, command)]
+        if args.get("description"):
+            return short(args["description"]), risks
+        start = re.sub(r"^\s*cd\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s*(?:&&|;|\n)\s*", "", command).strip()
+        first = re.sub(r"(?<![\w.])/(?:[^\s/'\";:]+/){2,}([^\s/'\";:]+)", r"…/\1", start.split("\n")[0])
+        return "Starts with: " + short(first, 90), risks
+    path = args.get("file_path") or args.get("notebook_path")
+    return (tool + " " + re.split(r"[\\/]", str(path))[-1] if path else ""), []
+
+
 def outcome(lines):
     """The line that says how the turn ended. saiban-orchestrator closes with a
     save-point line, which is about /clear: its status line says the result."""
@@ -158,7 +196,7 @@ def to_event(data):
     except (OSError, ValueError, KeyError):
         pass  # no version is better than no event
     if name == "UserPromptSubmit":
-        event["text"] = short(data.get("prompt"), 120)
+        event["text"] = short(data.get("prompt"), 500)
     elif name == "Stop":
         lines = [l for l in str(data.get("last_assistant_message") or "").splitlines() if l.strip()]
         event["text"] = short(outcome(lines), 240)
@@ -361,7 +399,7 @@ def session_state(session, events):
     """Replays the events. Tool events are async, so one may arrive out of order."""
     s = {"id": session, "cwd": "", "state": "idle", "since": 0, "last": 0,
          "start": events[0]["t"] if events else 0, "prompt": "", "text": "", "skills": [], "versions": {},
-         "task": "", "calls": 0, "helpers": 0, "timeline": []}
+         "task": "", "title": "", "calls": 0, "helpers": 0, "timeline": []}
     agents, waits, closed = {}, [], set()
 
     def shown():
@@ -420,6 +458,7 @@ def session_state(session, events):
             if not e.get("text", "").startswith("<"):  # a notification, not the user's words
                 s["prompt"] = e.get("text", "")
                 s["task"] = s["task"] or s["prompt"]
+                s["title"] = s["title"] or heading(s["prompt"])
             enter("working", t)
         elif name == "WebAnswer":
             if e.get("kind") == "reply":
@@ -582,7 +621,8 @@ def with_asks(session, asks, settled):
         key = [ask["agent"], ask["tool"], ask["detail"]]
         mine = (session["id"], *key)
         settled[mine] = max(settled.get(mine, 0), ask["t"])
-        waits.append({"kind": ask["kind"], "since": ask["t"], "who": ask["who"], "key": key, "id": name,
+        about, risks = gist(ask["tool"], ask["input"]) if ask["kind"] == "permission" else ("", [])
+        waits.append({"about": about, "risks": risks, "kind": ask["kind"], "since": ask["t"], "who": ask["who"], "key": key, "id": name,
                       "text": " · ".join(filter(None, (ask["tool"], ask["detail"]))), "input": ask["input"]})
     shown = [w["key"] for w in waits]
     for w in session["waits"]:

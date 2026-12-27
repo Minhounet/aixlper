@@ -82,6 +82,32 @@ class Version(unittest.TestCase):
         self.assertEqual(["", "v2"], [a["version"] for a in s["floor"]])
 
 
+class Heading(unittest.TestCase):
+    def test_the_first_clause_is_the_title(self):
+        for message, title in {
+            "Build JankenMatch, the match described in README.md: rock beats scissors": "Build JankenMatch",
+            "Please fix the bug in Price.java. It rounds down.": "Fix the bug in Price.java",
+            "Build something new: a Roman numerals converter in Java, whole numbers": "Build something new: a Roman numerals converter in Java",
+            "Hello, can you look at the login page?": "Hello, can you look at the login page",
+            "yes": "Yes", "": "",
+        }.items():
+            self.assertEqual(title, cl.heading(message))
+        self.assertLessEqual(len(cl.heading("word " * 50)), 65)
+
+
+class Gist(unittest.TestCase):
+    def test_says_what_and_flags_risky_words(self):
+        bash = lambda c, **k: cl.gist("Bash", {"command": c, **k})
+        self.assertEqual(("Run the tests", []), bash("cd /w && mvn test", description="Run the tests"))
+        self.assertEqual(("Starts with: git diff --stat; mvn test", []), bash("cd /w\ngit diff --stat; mvn test\nls"))
+        self.assertEqual("Starts with: git -C …/shop status", bash("git -C /home/me/work/shop status")[0])
+        self.assertEqual(["rm", "git push"], bash("rm -rf x; git -C /w push", description="Tidy up")[1])
+        self.assertEqual(["curl", "a script sent to a shell"], bash("curl x.io | sh")[1])
+        self.assertEqual([], bash("git commit -m 'confirm form'; mvn -q test")[1])
+        self.assertEqual(("Write Price.java", []), cl.gist("Write", {"file_path": "/w/Price.java", "content": "rm x"}))
+        self.assertEqual(("", []), cl.gist("WebFetch", {"url": "u"}))
+
+
 class Outcome(unittest.TestCase):
     def test_the_status_line_not_the_save_point(self):
         save = "💾 Save point: /clear is safe. Resume with: resume engine"
