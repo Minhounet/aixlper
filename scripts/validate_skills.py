@@ -142,14 +142,27 @@ def validate_gemini_exclude(skill_dirs):
     return errors
 
 
-def validate_site(skill_dirs, page=Path("docs/index.html")):
-    """The public page (GitHub Pages) lists exactly the skills of the repo."""
-    if not page.is_file():
+def validate_site(skill_dirs, pages=(Path("docs/index.html"), Path("docs/fr/index.html"))):
+    """The public page (GitHub Pages), in English and French: each lists exactly the
+    skills of the repo, and both have the same tags, classes, ids and links in order.
+    A sentence changed in one language only is not seen."""
+    if not any(page.is_file() for page in pages):
         return []
-    shown = set(re.findall(r"/skills/([\w-]+)/SKILL\.md", page.read_text(encoding="utf-8")))
+    errors, shapes = [], []
     here = {d.name for d in skill_dirs}
-    return [f"{page}: skill {n} is missing" for n in sorted(here - shown)] + [
-        f"{page}: skill {n} doesn't exist" for n in sorted(shown - here)]
+    for page in pages:
+        text = page.read_text(encoding="utf-8") if page.is_file() else ""
+        shown = set(re.findall(r"/skills/([\w-]+)/SKILL\.md", text))
+        errors += [f"{page}: skill {n} is missing" for n in sorted(here - shown)]
+        errors += [f"{page}: skill {n} doesn't exist" for n in sorted(shown - here)]
+        body = text.partition("<main>")[2]
+        shapes.append([(tag, *re.findall(r'(?:class|id)="[^"]*"', rest), *re.findall(r"/skills/[\w-]+", rest))
+                       for tag, rest in re.findall(r"<(\w+)([^>]*)>", body)])
+    if shapes[0] != shapes[1]:
+        at = next((i for i, (a, b) in enumerate(zip(*shapes)) if a != b), min(map(len, shapes)))
+        near = " ".join(shapes[0][at] if at < len(shapes[0]) else shapes[1][at])
+        errors.append(f"{pages[0]} and {pages[1]} differ near <{near}>: change both languages together")
+    return errors
 
 
 def main():

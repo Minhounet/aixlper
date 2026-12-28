@@ -190,7 +190,7 @@ plugins/court-notify/             # Claude Code plugin: court-style desktop popu
 plugins/court-live/               # Claude Code plugin: live local page of the sessions (hooks write events, `court_live.py serve` shows them and takes answers)
 .claude-plugin/marketplace.json   # makes this repo a plugin marketplace (court-notify and court-live, so far)
 
-docs/index.html                   # public page (GitHub Pages serves main /docs): a skill added, renamed or whose state changes is updated here too
+docs/index.html, docs/fr/index.html  # public page (GitHub Pages serves main /docs), English and French: see "Public page"
 docs/design-log.md                # index of the history; entries in docs/design-log/<skill>.md
 docs/skill-status.md              # detailed state of each skill (CLAUDE.md keeps one line each)
 evals/                            # cross-skill evals (scripts/eval_skill_chain.sh, make eval-chain)
@@ -320,6 +320,23 @@ both sourced from this same repo:
 
 There is one copy of each skill, not a fork per client. The Gemini agents are
 generated, never hand-maintained.
+
+## Public page (English and French)
+
+https://minhounet.github.io/aixlper/ is `docs/index.html`, and its French
+version `docs/fr/index.html`; both share `docs/assets/site.css` and `site.js`.
+GitHub Pages publishes them from `main`. **Always keep both up to date,
+together, in the same commit**, whenever one of these changes:
+
+- a skill added, renamed or removed, or its purpose or state (`docs/skill-status.md`);
+- an install command, a helper agent, the orchestrator's steps, a client's support;
+- what `court-live` does, or how it looks (`docs/assets/court-live.webp`).
+
+Same content in both, written naturally in each language, never a word-for-word
+translation. Every claim stays honest: what isn't verified says so.
+`make validate` fails when a skill is missing or the two pages differ in
+structure; it can't see a sentence changed in one language only, so check that
+yourself.
 
 ## Versions of skills and agents
 

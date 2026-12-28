@@ -523,3 +523,11 @@ marketplace.
 - Run for real through the installed `ci` (Linux, Haiku): page and terminal in
   turn, several lines, accents, `!`, `@`, a draft. Not seen: a grey suggested
   prompt in the box. Not tested: Mac, WSL.
+
+### The public page in French
+
+- Asked by the author, with the rule that both languages stay up to date
+  (`CLAUDE.md`, "Public page"). Two hand-written files, one shared style and
+  script; no translation tool, no language redirect: a link on each page.
+- `make validate` compares their structure (tags, classes, ids, skills in
+  order), so a block added in one language only fails. The text isn't compared.

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aixlper : des skills pour Claude Code et Gemini CLI</title>
+<meta name="description" content="Des skills qui font travailler un assistant de code IA par petites étapes vérifiées. Pour Java d’abord, avec Claude Code et Gemini CLI.">
+<meta property="og:title" content="aixlper">
+<meta property="og:description" content="Des skills qui font travailler un assistant de code IA par petites étapes vérifiées.">
+<meta property="og:image" content="https://minhounet.github.io/aixlper/assets/banner.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<link rel="alternate" hreflang="en" href="https://minhounet.github.io/aixlper/">
+<link rel="alternate" hreflang="fr" href="https://minhounet.github.io/aixlper/fr/">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="hero"><img src="../assets/banner.webp" width="2000" height="1000" alt="Un avocat cochon en costume bleu pointe du doigt et crie « Objection ! » à un loup surpris en costume rouge. Entre eux, une fiche de preuve présente la skill igiari-tdd."></header>
+<main>
+<div class="in lead">
+  <p class="lang"><a href="../" hreflang="en" lang="en">English</a></p>
+  <h1>Votre IA écrit du code. Ces skills l’obligent à le prouver.</h1>
+  <p>aixlper est un ensemble de skills pour Claude Code et Gemini CLI. Elles font travailler l’assistant par petites étapes que vous pouvez vérifier : un seul test en échec à la fois, un plan que vous approuvez, une relecture à la fin. Surtout pour Java.</p>
+  <a class="go first" href="#install">Installer</a><a class="go" href="https://github.com/Minhounet/aixlper">Voir sur GitHub</a>
+</div>
+
+<section class="yellow" id="install"><div class="in">
+  <h2>Installer les skills</h2>
+  <div class="two">
+    <div><h3>Claude Code</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/Minhounet/aixlper/main/scripts/install.sh | bash</pre></div>
+      <p class="note">Elle copie les skills dans <code>~/.claude/skills/</code>. Relancez-la pour mettre à jour.</p></div>
+    <div><h3>Gemini CLI</h3>
+      <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/Minhounet/aixlper/main/scripts/install-gemini.sh | bash</pre></div>
+      <p class="note">Pas encore vérifiée sur un vrai Gemini CLI. En cas d’échec, merci d’<a href="https://github.com/Minhounet/aixlper/issues">ouvrir une issue</a>.</p></div>
+  </div>
+  <h3>Puis essayez dans un projet Java</h3>
+  <div class="cmd"><pre>/igiari-tdd ajoute une méthode qui additionne une liste d'entiers</pre></div>
+  <p>L’assistant vous montre d’abord une liste de tests. Ensuite, il écrit un test qui échoue, puis le plus petit code qui le fait passer, et recommence. Dans Gemini CLI, décrivez la même tâche avec vos propres mots.</p>
+</div></section>
+
+<section id="skills"><div class="in">
+  <h2>Les skills</h2>
+  <p>Beaucoup portent le nom d’un cri de tribunal : <i>igiari</i> veut dire « objection ! » et <i>chottomatte</i> « un instant ! ». La dernière colonne indique où en est chacune.</p>
+  <h3>Écrire du Java</h3>
+  <dl>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/igiari-tdd/SKILL.md">igiari-tdd</a></dt><dd>Développement piloté par les tests, strictement un test à la fois, avec une étape de refactoring à chaque cycle.</dd><dd class="state ok">Très travaillée</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/chottomatte-archi/SKILL.md">chottomatte-archi</a></dt><dd>Une structure propre : le code métier ne dépend que d’interfaces.</dd><dd class="state ok">Très travaillée</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/kanpeki-fp/SKILL.md">kanpeki-fp</a></dt><dd>Style fonctionnel avec Vavr : méthodes courtes, erreurs explicites, aucune modification cachée.</dd><dd class="state ok">Effet mesuré</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/kaizen-refactor/SKILL.md">kaizen-refactor</a></dt><dd>Refactoring sûr du code existant, à partir de ce que signale votre IDE.</dd><dd class="state">Nouvelle</dd></div>
+  </dl>
+  <h3>Chercher et vérifier</h3>
+  <dl>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/tantei-debug/SKILL.md">tantei-debug</a></dt><dd>Trouve où se cache un bug en coupant le code suspect en deux, encore et encore, avec un débogueur.</dd><dd class="state">Nouvelle, testée en partie</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/yusaburi-mutation/SKILL.md">yusaburi-mutation</a></dt><dd>Casse le code exprès pour voir si vos tests le remarquent.</dd><dd class="state">Nouvelle, testée une fois</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/shoko-playwright/SKILL.md">shoko-playwright</a></dt><dd>Vérifie un écran web dans un vrai navigateur, une vérification par critère d’acceptation.</dd><dd class="state">Nouvelle</dd></div>
+  </dl>
+  <h3>Concevoir, exécuter et automatiser</h3>
+  <dl>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/saiban-orchestrator/SKILL.md">saiban-orchestrator</a></dt><dd>Mène tout le processus avec les autres skills et ne s’arrête que pour les vraies décisions. Claude Code uniquement.</dd><dd class="state">Nouvelle, testée en partie</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/objection-conception/SKILL.md">objection-conception</a></dt><dd>Garde la conception et les critères d’acceptation d’un ticket dans des fichiers, reliés au code.</dd><dd class="state">Nouvelle</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/tonosaman-deploy/SKILL.md">tonosaman-deploy</a></dt><dd>Construit une application Java et la lance dans un conteneur Docker ou Podman local.</dd><dd class="state">Nouvelle, testée en partie</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/kurae-bash/SKILL.md">kurae-bash</a></dt><dd>Des modèles pour des outils bash interactifs et solides.</dd><dd class="state">Mesurée en partie</dd></div>
+    <div><dt><a href="https://github.com/Minhounet/aixlper/blob/main/skills/mujitsu-documentum/SKILL.md">mujitsu-documentum</a></dt><dd>Des scripts pour OpenText Documentum que l’on peut relancer sans risque.</dd><dd class="state no">Brouillon, jamais exécuté en réel</dd></div>
+  </dl>
+</div></section>
+
+<section class="yellow" id="process"><div class="in">
+  <h2>Ou laissez l’orchestrateur mener l’affaire</h2>
+  <p>Dans Claude Code, tapez <code>/saiban-orchestrator</code> suivi de votre demande. Il mène le processus à votre place et revient vers vous quand la décision vous appartient.</p>
+  <ol>
+    <li><b>Vous dites ce que vous voulez</b>Il choisit la façon de travailler : une correction, une nouveauté, un écran web, ou la conception seule.</li>
+    <li><b>Vous approuvez le plan</b>La conception et la liste des tests, avant d’écrire le moindre code.</li>
+    <li><b>Il avance test par test</b>Chaque décision est notée dans un fichier : vous pouvez arrêter et reprendre plus tard.</li>
+    <li><b>Un second agent relit</b><code>kenji-reviewer</code> compare le travail aux règles. Il n’a aucun outil pour modifier les fichiers : il signale un problème, il ne le corrige pas.</li>
+    <li><b>Vous recevez un rapport</b>Ce qui a été fait, ce qui a été vérifié, et ce qui ne l’a pas été.</li>
+  </ol>
+  <p>Il a aussi besoin de ses agents d’aide, que la première commande n’installe pas :</p>
+  <div class="cmd"><pre>git clone https://github.com/Minhounet/aixlper
+mkdir -p ~/.claude/agents
+cp aixlper/global/agents/*.md ~/.claude/agents/</pre></div>
+  <p>Le tutoriel pas à pas existe en <a href="https://github.com/Minhounet/aixlper/blob/main/docs/tutorial-saiban.fr.md">français</a> et en <a href="https://github.com/Minhounet/aixlper/blob/main/docs/tutorial-saiban.md" hreflang="en">anglais</a>.</p>
+</div></section>
+
+<section class="board" id="board"><div class="in">
+  <h2>Suivez toutes vos conversations sur une seule page</h2>
+  <div class="two">
+    <div>
+      <p><code>court-live</code> est un plugin pour Claude Code. Il ouvre une page sur votre ordinateur, à côté du terminal. Cette page est en anglais.</p>
+      <ul>
+        <li>Voyez quelle conversation travaille, laquelle est finie et laquelle vous attend.</li>
+        <li>Répondez à une question ou à une demande de permission depuis la page ou depuis le terminal.</li>
+        <li>Un avertissement signale les mots risqués d’une commande, comme <code>rm</code> ou <code>git push</code>.</li>
+        <li>Le hérisson crie quand une conversation a besoin de vous. Le renard crie quand une relecture commence.</li>
+      </ul>
+      <div class="cmd"><pre>/plugin marketplace add Minhounet/aixlper
+/plugin install court-live@aixlper</pre></div>
+      <p class="note">Il faut Python 3. <a href="https://github.com/Minhounet/aixlper#plugins-claude-code">Comment lancer la page</a> (en anglais). Testé sous Linux seulement pour l’instant. La page n’est accessible que depuis votre ordinateur et son lien contient un secret : ne le partagez pas.</p>
+    </div>
+    <a href="../assets/court-live.webp"><img src="../assets/court-live.webp" width="1600" height="1696" loading="lazy" alt="La page court-live : un juge, un avocat hérisson et un procureur renard au-dessus de deux conversations. L’une demande quel arrondi utiliser, l’autre demande la permission de lancer une commande, avec un avertissement car elle contient rm. Ouvre l’image entière."></a>
+  </div>
+</div></section>
+</main>
+<footer><div class="in"><a href="https://github.com/Minhounet/aixlper">GitHub</a><a href="https://github.com/Minhounet/aixlper/blob/main/CONTRIBUTING.md">Contribuer</a><a href="https://github.com/Minhounet/aixlper/issues">Signaler un problème</a><a href="https://github.com/Minhounet/aixlper/blob/main/LICENSE">Licence MIT</a></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
