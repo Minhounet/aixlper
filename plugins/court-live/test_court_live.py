@@ -334,6 +334,54 @@ class Answer(unittest.TestCase):
     def first_ask(self, s):
         return next((w for w in s["waits"] if w.get("id")), None)
 
+    def test_helper_asking_for_several_files_at_once(self):
+        # Recorded from a real run: two of the five requests vanished while Claude waited.
+        files = [f"/x/{n}.png" for n in range(5)]
+        now = time.time()
+        for n, f in enumerate(files):
+            for name in ("PreToolUse", "PermissionRequest"):
+                cl.record("s1", {**cl.to_event({"session_id": "s1", "cwd": "/w/shop", "hook_event_name": name, "agent_id": "a1",
+                                                "agent_type": "tester", "tool_name": "Read", "tool_use_id": f"i{n}",
+                                                "tool_input": {"file_path": f}}), "t": now - 3 + n * 0.28})
+        for n in (2, 3, 4):
+            cl.record("s1", {"t": now - 1 + n / 10, "e": "PostToolUse", "agent": "a1", "tool": "Read", "id": f"i{n}", "detail": f"{n}.png"})
+        self.assertEqual(["Read · 0.png", "Read · 1.png"], [w["text"] for w in self.session()["waits"]])
+
+    def terminal(self, *entries, agent="", late=True):
+        """Claude Code's record of the conversation, with calls and results."""
+        path = self.dir / "talk.jsonl"
+        if agent:
+            path = self.dir / "talk" / "subagents" / f"agent-{agent}.jsonl"
+            path.parent.mkdir(parents=True, exist_ok=True)
+        stamp = cl.datetime.fromtimestamp(time.time() + (5 if late else -500)).astimezone().isoformat()
+        with open(path, "a", encoding="utf-8") as fh:
+            for id, input in entries:
+                part = {"type": "tool_result", "tool_use_id": id} if input is None else {"type": "tool_use", "id": id, "name": "Bash", "input": input}
+                fh.write(json.dumps({"timestamp": stamp, "message": {"content": [part]}}) + "\n")
+
+    def test_refused_with_a_comment_in_the_terminal(self):
+        # No event and no signal tells it: only the record of the conversation.
+        for agent in ("", "a1"):
+            run = {"command": "make " + (agent or "main")}
+            self.terminal(("old", run), ("old", None), agent=agent, late=False)  # the same call, long ago
+            p = self.ask("PermissionRequest", tool_name="Bash", tool_input=run,
+                         transcript_path=str(self.dir / "talk.jsonl"), **({"agent_id": agent, "agent_type": "dev"} if agent else {}))
+            self.wait_for(self.first_ask)
+            self.terminal(("new", run), agent=agent)
+            time.sleep(0.8)
+            self.assertIsNone(p.poll(), "still open: no result yet")
+            self.assertTrue(self.session()["waits"])
+            self.terminal(("new", None), agent=agent)
+            self.assertEqual(b"", p.communicate(timeout=5)[0])
+            self.assertEqual([], self.session()["waits"])
+
+    def test_claude_code_stops_the_hook_after_a_no(self):
+        p = self.ask("PermissionRequest", tool_name="Bash", tool_input={"command": "make"})
+        self.wait_for(self.first_ask)
+        p.terminate()
+        self.assertEqual(b"", p.communicate(timeout=5)[0])
+        self.assertEqual([], self.session()["waits"])
+
     def test_permission_allowed(self):
         p = self.ask("PermissionRequest", tool_name="Bash", tool_input={"command": "rm x"})
         w = self.wait_for(self.first_ask)

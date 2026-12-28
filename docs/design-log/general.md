@@ -574,3 +574,19 @@ marketplace.
   with the pause, and the text half written went with it. The old page did it too.
 - The text is now kept by chat, not by request: shown while Claude works, back in
   the box at the next pause, emptied only once sent. Lost if the page is reloaded.
+
+### A waiting request must never be hidden
+
+- Found in the Minesweeper run: `mokugeki-tester` asked to read five pictures at
+  once, and the page showed "Thinking" for 19 minutes while the terminal waited.
+  A call starting 0.5 s after a request was taken as proof that it was settled.
+- Timing can't tell: in the real logs, calls of one message start up to seconds
+  apart, and those of the next one as little as 0.84 s later.
+- What Claude Code does when you answer in the terminal, tried for real: "Yes"
+  gives the end event of the tool; "No" or Esc stops the waiting hook (SIGTERM);
+  "No" with a comment gives nothing, except the result in its own record of the
+  conversation. The hook now uses these four signs, and no guess.
+- A helper's record is written in order: a refusal can stay shown until the
+  requests before it are answered. Too long is better than hidden.
+- The guess stays where no hook waits (`--read-only`), with whole batches: calls
+  with less than a second between their starts were asked together.

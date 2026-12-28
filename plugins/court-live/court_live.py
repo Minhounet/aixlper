@@ -54,6 +54,7 @@ import sys
 import threading
 import time
 import types
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -72,7 +73,7 @@ VERSIONS = PAGE.with_name("versions.json")  # written by scripts/versions.py
 STALE = 6.0  # seconds without a touch: that server or that waiting hook is gone
 TERMINAL_ONLY = ("ExitPlanMode",)  # its choices also set the permission mode
 LATE = 2.0  # seconds an async tool event may land after the Stop it preceded
-NEXT = 0.5  # a call starting this long after a question was not asked beside it
+NEXT = 1.0  # calls asked together start one after the other, with shorter gaps than this
 MAIN = ""   # agent id of the session itself
 
 
@@ -315,20 +316,57 @@ def decision(ask, answer):
 
 
 def still_open(ask):
-    """A mark of the open request in the recorded state, or None once it is settled."""
-    state = session_state(ask["session"], read_events(DATA / f"{ask['session']}.jsonl"))
+    """A mark of the open request in the recorded state, or None once it is settled.
+    Without the guess: a request hidden while Claude waits is worse than one shown too long."""
+    state = session_state(ask["session"], read_events(DATA / f"{ask['session']}.jsonl"), guess=False)
     if ask["kind"] == "reply":
         return state["since"] if state["state"] == "your_turn" else None
     key = [ask["agent"], ask["tool"], ask["detail"]]
     return next((w["since"] for w in state["waits"] if w["key"] == key), None)
 
 
-def wait_for_answer(ask):
-    """Until the page answers, the terminal does, or the server or Claude goes away."""
+def transcript_of(data):
+    """Claude Code's own record of the conversation that asks: a helper has its own."""
+    path = Path(str(data.get("transcript_path") or "none"))
+    if data.get("agent_id"):
+        return path.with_suffix("") / "subagents" / f"agent-{data['agent_id']}.jsonl"
+    return path
+
+
+def has_result(transcript, ask):
+    """Whether the call got its result since it asked. The only trace of a refusal
+    with a comment in the terminal: no event, no signal."""
+    calls, results = {}, {}
+    try:
+        with open(transcript, "rb") as fh:
+            fh.seek(max(0, os.fstat(fh.fileno()).st_size - 4_000_000))
+            lines = fh.read().splitlines()
+    except OSError:
+        return False
+    for line in lines:
+        if b'"tool_' not in line:
+            continue
+        try:
+            entry = json.loads(line)
+            content = entry["message"]["content"]
+            for part in content if isinstance(content, list) else ():
+                if part.get("type") == "tool_use":
+                    calls[part["id"]] = (part.get("name"), part.get("input"))
+                elif part.get("type") == "tool_result":
+                    results[part["tool_use_id"]] = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue  # cut by the seek, or another format: not a proof
+    mine = [i for i, call in calls.items() if call == (ask["tool"], ask["input"])]
+    return bool(mine) and all(i in results for i in mine) and max(results[i] for i in mine) > ask["t"]
+
+
+def wait_for_answer(ask, transcript=None):
+    """Until the page answers, the terminal does, or the server or Claude goes away.
+    SystemExit when Claude Code stops the hook, or its record has the result."""
     name = secrets.token_hex(12)
     asked, answered = ASKS / f"{name}.ask", ASKS / f"{name}.answer"
     log, parent = DATA / f"{ask['session']}.jsonl", os.getppid()
-    mark, seen, started = None, None, time.time()
+    mark, seen, read, started = None, None, None, time.time()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # so that "finally" runs
     try:
         write_private(asked, ask)
@@ -342,6 +380,11 @@ def wait_for_answer(ask):
                 if mark is not None and now != mark:
                     return None
                 mark = now
+            grown = transcript.stat().st_size if transcript and transcript.is_file() else None
+            if grown != read:
+                read = grown
+                if has_result(transcript, ask):
+                    sys.exit(0)
             if mark is None and time.time() - started > STALE:
                 return None  # never recorded as open: already settled
             time.sleep(0.3)
@@ -421,11 +464,19 @@ def answer():
         pane = writable_pane() if ask and ask["kind"] == "reply" else ""
         if pane:
             ask["typed"] = True
-        given = wait_for_answer(ask) if ask else None
+        if not ask:
+            return 0
+        event = {"e": "WebAnswer", "agent": ask["agent"],
+                 "kind": ask["kind"], "tool": ask.get("tool"), "detail": ask.get("detail", "")}
+        try:
+            given = wait_for_answer(ask, None if ask["kind"] == "reply" else transcript_of(data))
+        except SystemExit:  # answered in the terminal, or Claude Code is closing
+            if ask["kind"] != "reply" and still_open(ask) is not None:
+                record(session, {"t": round(time.time(), 3), **event, "e": "Settled"})
+            return 0
         if not given:
             return 0
-        event = {"t": round(time.time(), 3), "e": "WebAnswer", "agent": ask["agent"],
-                 "kind": ask["kind"], "tool": ask.get("tool"), "detail": ask.get("detail", "")}
+        event = {"t": round(time.time(), 3), **event}
         if ask["kind"] == "reply":
             if pane and type_message(pane, given["text"]):
                 return 0
@@ -456,8 +507,9 @@ def read_events(path):
     return sorted(events, key=lambda e: e["t"])
 
 
-def session_state(session, events):
-    """Replays the events. Tool events are async, so one may arrive out of order."""
+def session_state(session, events, guess=True):
+    """Replays the events. Tool events are async, so one may arrive out of order.
+    guess: also take a request for settled when a later batch of calls goes on."""
     s = {"id": session, "cwd": "", "state": "idle", "since": 0, "last": 0,
          "start": events[0]["t"] if events else 0, "prompt": "", "text": "", "skills": [], "versions": {},
          "task": "", "title": "", "calls": 0, "helpers": 0, "timeline": []}
@@ -482,7 +534,7 @@ def session_state(session, events):
     def agent_of(e):
         key = e.get("agent", MAIN)
         a = agents.setdefault(key, {"name": "", "version": "", "since": e["t"], "stopped": None, "calls": {},
-                                    "last": None})
+                                    "last": None, "batch": 0, "newest": 0})
         if e["e"] in ("SessionStart", "SubagentStart"):
             a["version"] = e.get("v", "")
         a["name"] = e.get("type") or a["name"] or ("subagent" if key else "claude")
@@ -521,6 +573,11 @@ def session_state(session, events):
                 s["task"] = s["task"] or s["prompt"]
                 s["title"] = s["title"] or heading(s["prompt"])
             enter("working", t)
+        elif name == "Settled":  # in the terminal
+            done = (key, e.get("tool"), e.get("detail", ""))
+            waits[:] = [w for w in waits if w["key"] != done]
+            if key in agents:
+                agents[key]["calls"] = {i: c for i, c in agents[key]["calls"].items() if (c["tool"], c["detail"]) != done[1:]}
         elif name == "WebAnswer":
             if e.get("kind") == "reply":
                 agent_of(e).update(since=t, stopped=None, calls={}, last=None)
@@ -575,8 +632,11 @@ def session_state(session, events):
                 continue
             # Claude starts a new batch only when the last one is over: an older call
             # still open was refused by a rule, which sends no end event.
-            a["calls"] = {i: c for i, c in a["calls"].items() if t - c["since"] <= NEXT}
-            a["last"] = {"tool": e.get("tool"), "detail": e.get("detail", ""), "since": t}
+            if t - a["newest"] > NEXT:
+                a["batch"] = t
+            a["newest"] = t
+            a["calls"] = {i: c for i, c in a["calls"].items() if c["batch"] == a["batch"]}
+            a["last"] = {"tool": e.get("tool"), "detail": e.get("detail", ""), "since": t, "batch": a["batch"]}
             a["calls"][e.get("id")] = a["last"]
             if e.get("tool") == "AskUserQuestion":
                 add_wait(e, "question", e.get("detail", ""))
@@ -585,13 +645,13 @@ def session_state(session, events):
             a = agent_of(e)
             call = a["calls"].pop(e.get("id"), None)
             done = (key, e.get("tool"), e.get("detail", ""))
-            # Answered: that very call ended, or one started after the question did.
+            # Answered: that very call ended, or (a guess) one of a later batch did.
             over = [w for w in waits if w["key"] == done or (
-                w["agent"] == key and call and call["since"] > w["since"] + NEXT)]
+                guess and w["agent"] == key and call and call["batch"] > w["since"] + NEXT)]
             waits[:] = [w for w in waits if w not in over]
             # A refused call gets no end event of its own: drop it with its question.
             for w in over:
-                a["calls"] = {i: c for i, c in a["calls"].items() if c["since"] > w["since"] + NEXT
+                a["calls"] = {i: c for i, c in a["calls"].items() if c["batch"] > w["since"] + NEXT
                               or (c["tool"], c["detail"]) != w["key"][1:]}
 
     if s["last"]:
