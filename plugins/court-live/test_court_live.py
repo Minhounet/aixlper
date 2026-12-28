@@ -14,6 +14,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+for name in [n for n in os.environ if n.startswith("AIXLPER_")]:
+    del os.environ[name]  # the user's own settings, such as AIXLPER_LIVE=off, must not fail the tests
+
 import court_live as cl
 import workshop as ws
 
