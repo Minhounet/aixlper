@@ -1,6 +1,6 @@
 # court-live: where we are
 
-State on 2026-12-28, plugin version 0.16.0. This page says what the dashboard
+State on 2026-12-28, plugin version 0.16.1. This page says what the dashboard
 does today, what was really tested, and what is left. How to install and use it
 is in the [README](../README.md); why each thing is the way it is, in the
 [design log](design-log/general.md).

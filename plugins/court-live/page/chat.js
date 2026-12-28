@@ -1,5 +1,5 @@
 // The card of one chat: its title, what it asks, what it does, and once unfolded its conversation.
-import { Ask, Clock, ReplyForm } from "./answers.js";
+import { Ask, Clock, messages, ReplyForm } from "./answers.js";
 import { board, COLOURS, unfold } from "./board.js";
 import { count, dollars, emoji, length, STATES, withVersion } from "./words.js";
 
@@ -45,9 +45,10 @@ export default {
         <p v-if="chat.prompt !== chat.task" class="soft">You, last: {{ chat.prompt }}</p>
         <template v-if="chat.reply">
           <pre class="said">{{ chat.reply.message }}</pre>
-          <reply-form :key="chat.reply.id" :reply="chat.reply"></reply-form>
+          <reply-form :key="chat.reply.id" :reply="chat.reply" :chat="chat.id"></reply-form>
         </template>
         <p v-else-if="chat.text">{{ chat.text }}</p>
+        <p v-if="!chat.reply && messages[chat.id]" class="soft">Your message is not sent, it is kept for the next pause: {{ messages[chat.id] }}</p>
         <ul v-if="chat.floor.length">
           <li v-for="agent in chat.floor" :class="{ sub: !agent.main }">
             <div class="row"><span class="name">{{ withVersion(agent.name, agent.version) }}</span><clock :since="agent.since"></clock></div>
@@ -57,7 +58,7 @@ export default {
       </div>
     </article>`,
 
-  data: () => ({ STATES }),
+  data: () => ({ STATES, messages }),
 
   computed: {
     // The title comes with the costs, later than the rest.

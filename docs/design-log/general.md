@@ -566,3 +566,11 @@ marketplace.
 - Checked against the old page: same data, 42 views, identical to the pixel but
   for a gap that is gone on the empty page. That comparison was thrown away.
 - The server gives only the `.html`, `.css` and `.js` files of `page/`, by name.
+
+### A message being written survives Claude going on by itself
+
+- Seen in a real run (Minesweeper, two `ci` sessions): the orchestrator stops
+  while a helper works, then goes on when it reports. The message form goes away
+  with the pause, and the text half written went with it. The old page did it too.
+- The text is now kept by chat, not by request: shown while Claude works, back in
+  the box at the next pause, emptied only once sent. Lost if the page is reloaded.

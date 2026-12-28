@@ -12,6 +12,10 @@ function draft(id, empty) {
   return drafts.get(id);
 }
 
+// Your next message to each chat. Kept by chat: when Claude goes on by itself while
+// you write, the form goes away, and your text is there again at its next pause.
+export const messages = reactive({});
+
 async function send(id, answer) {
   const form = drafts.get(id);
   form.busy = true;
@@ -27,6 +31,7 @@ async function send(id, answer) {
     form.note = "Not sent. Answer in the terminal, or try again.";
     form.busy = false;
   }
+  return code === 200;
 }
 
 export const Clock = {
@@ -138,10 +143,10 @@ const QuestionForm = {
 };
 
 export const ReplyForm = {
-  props: ["reply"],
+  props: ["reply", "chat"],  // chat: its id
 
   template: `
-    <textarea v-model="form.text" rows="3" :placeholder="hint" :aria-label="hint"></textarea>
+    <textarea v-model="messages[chat]" :disabled="form.busy" rows="3" :placeholder="hint" :aria-label="hint"></textarea>
     <div class="acts">
       <button type="button" class="main" :disabled="form.busy" @click="answer">Send</button>
       <span class="soft">{{ form.note }}</span>
@@ -149,16 +154,18 @@ export const ReplyForm = {
 
   data() {
     return {
-      form: draft(this.reply.id, { text: "" }),
+      messages,
+      form: draft(this.reply.id, {}),
       hint: this.reply.typed ? "Write to Claude: it is typed in the terminal for you"
         : "Your next message. Claude may ask you to confirm it in the terminal",
     };
   },
 
   methods: {
-    answer() {
-      if (this.form.text.trim()) send(this.reply.id, { text: this.form.text });
-      else this.form.note = "Write a message first.";
+    async answer() {
+      const text = messages[this.chat] || "";
+      if (!text.trim()) this.form.note = "Write a message first.";
+      else if (await send(this.reply.id, { text })) messages[this.chat] = "";
     },
   },
 };
