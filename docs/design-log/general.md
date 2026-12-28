@@ -590,3 +590,10 @@ marketplace.
   requests before it are answered. Too long is better than hidden.
 - The guess stays where no hook waits (`--read-only`), with whole batches: calls
   with less than a second between their starts were asked together.
+
+### The page explained with drawings
+
+- Asked by the author, to understand the Vue page: `docs/court-live-page.md`. A
+  picture of the real page with the component and file on each part, then the
+  components, the way of the data, and one click from start to end.
+- The three diagrams are Mermaid: text the author can edit, drawn by GitHub.

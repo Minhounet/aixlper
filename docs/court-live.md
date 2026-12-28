@@ -50,6 +50,8 @@ is configured.
 The page is made with **Vue 3**, without npm and without a build step: the files
 you edit are the files the browser reads.
 
+**New to it? Start with [the page explained with drawings](court-live-page.md).**
+
 ```
 make board        # stops the running page, starts it from this clone, prints its link
 ```
