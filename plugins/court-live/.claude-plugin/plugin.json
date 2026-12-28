@@ -1,6 +1,6 @@
 {
   "name": "court-live",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Follow your Claude Code sessions live on a local web page: what waits for you, who is working (session and subagents), and the open saiban-orchestrator cases. Answer from the page or from the terminal.",
   "author": { "name": "Minhounet" },
   "homepage": "https://github.com/Minhounet/aixlper"

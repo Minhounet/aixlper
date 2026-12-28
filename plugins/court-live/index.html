@@ -432,7 +432,7 @@ function sessionCard(s) {
   bar.dataset.session = s.id; bar.setAttribute("role", "img"); time.dataset.time = s.id; cost.classList.add("soft");
   const toggle = button("", "fold", () => { opened.has(s.id) ? opened.delete(s.id) : opened.add(s.id); foldAll(); });
   const more = el("div", "more", el("div", "soft", "Session " + s.id.slice(0, 8)),
-    s.task && el("p", "soft", "Your first message: " + s.task), s.prompt && s.prompt !== s.task && el("p", "soft", "You, last: " + s.prompt), s.reply ? el("pre", "said", s.reply.message) : s.text && el("p", "", s.text),
+    s.task && el("p", "soft", "Your first message: " + s.task), s.prompt !== s.task ? el("p", "soft", "You, last: " + s.prompt) : "", s.reply ? el("pre", "said", s.reply.message) : s.text && el("p", "", s.text),
     ...(s.reply ? replyForm(s.reply) : []),
     s.floor.length ? el("ul", "", ...s.floor.map(agentLine)) : "");
   top.replaceChildren(title, ...(s.waits.length ? [] : [el("div", "row",
