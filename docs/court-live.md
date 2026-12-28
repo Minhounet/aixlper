@@ -90,6 +90,10 @@ development version on purpose: it explains the mistakes.
 
 - Real `ci` runs followed on the page: Roman numerals, a Windows-like calculator
   (three sessions at once), janken (two sessions).
+- On the Vue page: Minesweeper, then Snake, two sessions each. Minesweeper showed
+  two problems the simulated tests had missed (a message being written was lost, a
+  waiting request was hidden). Snake ran on 0.16.2 with neither: 111 permissions
+  and one plan answered from the page.
 - Changing between page and terminal during one session: six questions, all
   answered correctly. With the server stopped, the terminal still answers.
 - The Workshop, from picking a suggestion to improve mode changing the skill,
