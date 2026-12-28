@@ -192,6 +192,7 @@ plugins/court-live/               # Claude Code plugin: live local page of the s
 
 docs/index.html, docs/fr/index.html  # public page (GitHub Pages serves main /docs), English and French: see "Public page"
 docs/design-log.md                # index of the history; entries in docs/design-log/<skill>.md
+docs/court-live.md                # state of the court-live dashboard: update it when the plugin changes
 docs/skill-status.md              # detailed state of each skill (CLAUDE.md keeps one line each)
 evals/                            # cross-skill evals (scripts/eval_skill_chain.sh, make eval-chain)
 katas/igiari-tdd/                 # approved kata plans for scripts/kata_super_green.sh (not eval cases)
