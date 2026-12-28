@@ -59,6 +59,13 @@ label.opt .soft { display:block }
 .step { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
 summary { cursor:pointer; padding:8px 0; font-weight:600; font-size:15px } details { margin-top:4px }
 .risk { color:var(--wait); font-weight:600 }
+#tabs { display:flex; gap:8px; margin-top:22px; border-bottom:3px solid var(--line) } .court #tabs { border-color:var(--gold) } #tabs[hidden], #chats[hidden], #workshop[hidden] { display:none }
+#tabs button { border-radius:8px 8px 0 0; border-bottom:0 } #tabs [aria-pressed=true] { background:var(--ink); color:var(--card) } .court #tabs [aria-pressed=true] { background:var(--gold); border-color:var(--gold); color:#2a1606 }
+#workshop .grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); margin-top:34px } .wish { display:flex; gap:12px; padding:11px 0; cursor:pointer } .wish input { flex:none; width:20px; height:20px; margin:2px 0 0 } .wish > div { min-width:0 }
+.dock { position:sticky; bottom:0; margin:10px -4px 0; padding:2px 4px 10px; background:var(--card); border-top:1px solid var(--line) } .dock:empty { display:none }
+@media (max-width:940px) { #workshop .card:last-child { order:-1 } }
+.skill { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-weight:700 } .picked { color:var(--turn); font-weight:700 }
+select { font:inherit; max-width:100%; min-height:40px; margin-top:8px; padding:6px 10px; color:var(--ink); background:var(--card); border:1px solid var(--soft); border-radius:6px } .court select { background:#0a1026; border-color:#8793bd }
 .fold { min-height:34px; padding:3px 14px; font-size:14px }
 .legend { margin-top:20px; display:flex; flex-wrap:wrap; gap:2px 18px } .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px }
 .facts { display:flex; flex-wrap:wrap; gap:2px 20px; margin-top:8px } .facts .soft:empty { display:none }
@@ -167,8 +174,12 @@ p { margin:6px 0 0 } .empty { color:var(--soft); margin:0 }
   <div id="budget"></div>
   <p id="total" class="soft"></p>
   <div id="counts" role="status"></div>
+  <nav id="tabs" aria-label="Pages" hidden><button type="button" id="t-chats" aria-pressed="true">Chats</button><button type="button" id="t-workshop" aria-pressed="false">🔧 Workshop</button></nav>
+  <div id="chats">
   <section><div class="head"><h2 id="h-floor"></h2><button type="button" id="all"></button></div><div class="grid" id="floor"></div><div id="legend" class="legend soft"></div></section>
   <section><h2 id="h-docket"></h2><div class="grid" id="docket"></div></section>
+  </div>
+  <div id="workshop" hidden><div class="grid"></div></div>
 </main>
 <script>
 const COURT = { title: "⚖️ The court is in session",
@@ -472,8 +483,8 @@ function showCounts(state) {
   const counts = [count(s => s.waits.length), count(s => !s.waits.length && s.shown === "working"), count(s => !s.waits.length && /your_turn|error/.test(s.shown))];
   if (drawn.counts !== counts.join()) {
     drawn.counts = counts.join();
-    const first = item("waiting", counts[0], "❗ waiting for your answer"), go = button("", "", () =>
-      document.querySelector("#floor .card.wait").scrollIntoView({ block: "start" }));
+    const first = item("waiting", counts[0], "❗ waiting for your answer"), go = button("", "", () => { openTab("chats");
+      document.querySelector("#floor .card.wait").scrollIntoView({ block: "start" }); });
     go.append(first);
     $("counts").replaceChildren(counts[0] ? go : first, item("working", counts[1], "▶ working"), item("your_turn", counts[2], "✋ your turn"));
   }
@@ -549,6 +560,85 @@ function show(state) {
   draw("docket", state.cases, c => c.project + "/" + c.topic, caseCard,
     "No open decision log in these sessions' projects (docs/decisions/).");
 }
+// The Workshop: only for who edits the skills (the server says so). It never changes
+// a skill: it keeps notes, and gives the command that starts improve mode.
+const ticked = new Set();
+let wishes = "", shopTimer = 0, seeHidden = false;
+function openTab(name) {
+  for (const id of ["chats", "workshop"]) { $(id).hidden = id !== name; $("t-" + id).setAttribute("aria-pressed", id === name); }
+  if (name === "workshop") loadShop();
+}
+async function shopPost(body, note) {
+  let code = 0;
+  try { code = (await fetch("/workshop", { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json", "X-Court-Token": token() } })).status; } catch { /* server gone */ }
+  note.textContent = code === 200 ? "" : code === 409 ? "The list has changed: look again." : "Not saved. Try again.";
+  await loadShop();
+  return code === 200;
+}
+async function loadShop() {
+  clearTimeout(shopTimer);
+  try {
+    const r = await fetch("/workshop", { headers: { "X-Court-Token": token() }, signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const text = await r.text(), data = JSON.parse(text);
+      $("tabs").hidden = !data;
+      if (!data) openTabOnce();
+      else if (text !== wishes) { wishes = text; showShop(data); }
+    }
+  } catch { /* the header says when the server is gone */ }
+  shopTimer = setTimeout(loadShop, $("workshop").hidden ? 60000 : 5000);
+}
+function openTabOnce() { if (!$("workshop").hidden) openTab("chats"); }
+function wish(item) {
+  const box = el("input"); box.type = "checkbox"; box.checked = ticked.has(item.id);
+  box.onchange = () => { box.checked ? ticked.add(item.id) : ticked.delete(item.id); countTicks(); };
+  const day = new Date(item.when * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return el("label", "wish", box, el("div", "", el("div", "", item.text), el("div", "soft", item.state === ">" ? el("span", "picked", "Picked · ") : "", (item.note ? "✍️ your note" : item.from.join(", ")) + " · " + day)));
+}
+function countTicks() {
+  const n = ticked.size;
+  document.querySelectorAll("#workshop [data-ticks]").forEach(b => { b.disabled = !n; b.textContent = b.dataset.ticks.replace("#", n || ""); });
+}
+function group(list) {
+  const by = new Map();
+  for (const i of list) by.set(i.skill, [...(by.get(i.skill) || []), i]);
+  return [...by].sort((a, b) => b[1].length - a[1].length).flatMap(([skill, own]) =>
+    [el("div", "skill", (skill === "other" ? "Not tied to a skill" : skill) + (own.length > 1 ? " · " + own.length : "")), ...own.map(wish)]);
+}
+function showShop(data) {
+  const open = data.items.filter(i => i.state !== "x"), hidden = data.items.filter(i => i.state === "x"), picked = open.filter(i => i.state === ">").length;
+  const shown = seeHidden ? data.items : open;
+  for (const id of ticked) if (!shown.some(i => i.id === id)) ticked.delete(id);
+  $("t-workshop").textContent = "🔧 Workshop" + (open.length ? " (" + open.length + ")" : "");
+  const note = el("span", "soft"), act = (what, label, cls) => {
+    const b = button("", cls, async () => { const ids = [...ticked]; b.disabled = true; if (await shopPost({ do: what, ids }, note)) { ticked.clear(); wishes = ""; loadShop(); } else countTicks(); });
+    b.dataset.ticks = label; return b;
+  };
+  const copy = button("Copy", "", () => navigator.clipboard.writeText(data.command).then(() => copy.textContent = "Copied", () => copy.textContent = "Select it"));
+  const list = el("div", "card", el("div", "plate", "What to improve"),
+    el("p", "soft", "From the reports of your ci runs, and from your notes."),
+    ...(open.length ? group(open) : [el("p", "", "Nothing for now. A ci run ends with its suggestions, and you can write a note.")]),
+    ...(seeHidden && hidden.length ? [el("div", "skill", "Hidden or done"), ...hidden.map(wish)] : []),
+    el("div", "dock", shown.length ? el("div", "acts", act("pick", "Pick # to improve", "main"), act("done", "Hide #", ""), seeHidden ? act("back", "Put # back", "") : "", note) : "",
+    picked ? el("p", "", picked + " picked. To start, paste this in a terminal:") : "", picked ? el("pre", "", data.command) : "", picked ? el("div", "acts", copy) : ""),
+    hidden.length ? el("div", "acts", button(seeHidden ? "Don't show the hidden ones" : "Show the " + hidden.length + " hidden", "fold", () => { seeHidden = !seeHidden; showShop(data); })) : "");
+  const grid = $("workshop").firstChild;
+  if (!grid.children.length) grid.append(list, noteCard(data)); else grid.firstChild.replaceWith(list);  // the note being written stays
+  countTicks();
+}
+function noteCard(data) {
+  const skill = el("select"), text = field("For example: the log is too long when the build fails", 3), note = el("span", "soft");
+  skill.setAttribute("aria-label", "Which skill");
+  for (const n of ["other", ...data.names]) { const o = el("option", "", n === "other" ? "I don't know which skill" : n); o.value = n; skill.append(o); }
+  const keep = button("Keep it", "main", async () => {
+    if (!text.value.trim()) { note.textContent = "Write something first."; return; }
+    keep.disabled = true;
+    if (await shopPost({ do: "note", skill: skill.value, text: text.value }, note)) { text.value = ""; note.textContent = "Kept."; }
+    keep.disabled = false;
+  });
+  return el("div", "card", el("div", "plate", "Quick note"), el("p", "", "Something annoyed you? Write it now, improve it later."), skill, text, el("div", "acts", keep, note), el("p", "soft", "Your notes are in " + data.file));
+}
+$("t-chats").onclick = () => openTab("chats"); $("t-workshop").onclick = () => openTab("workshop");
 async function refresh() {
   try {
     const r = await fetch("/state", { headers: { "X-Court-Token": token() }, signal: AbortSignal.timeout(5000) });
@@ -567,7 +657,7 @@ async function refresh() {
   tick();
   setTimeout(refresh, 1000);
 }
-refresh();
+refresh(); loadShop();
 </script>
 </body>
 </html>

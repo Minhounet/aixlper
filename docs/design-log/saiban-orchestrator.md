@@ -1432,3 +1432,9 @@ Observed in one run, not proven.
 Change in `SKILL.md`: the record is skipped for improve and contribute ("leave the log as it is"), and the template line reads `Mode: fix | build | ui | think (improve and contribute keep no log)`.
 
 Observed in one run, not proven.
+
+## `saiban-orchestrator`: picked lines and one format for "Improvements"
+
+For `court-live`'s Workshop tab (`docs/design-log/general.md`). `SKILL.md`: the "Improvements" of a run go in the decision log one line each, `- <skill or agent>: <change>`; three real runs had used four layouts.
+
+`references/improve.md`: `~/.claude/aixlper-notes.md` is evidence; when the first message points to its `[>]` lines, they are the scope and nothing is asked; the lines applied or rejected become `[x]` at the end, the one file changed outside the clone.

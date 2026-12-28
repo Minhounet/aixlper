@@ -265,3 +265,8 @@ them itself. Edit `global/agents/saiban-orchestrator.md` (or the skill) and rein
 or symlink `~/.claude/agents/saiban-orchestrator.md` to the repo file so edits apply at
 once.
 
+When your skills are linked to a clone (`./scripts/install.sh --link`), the live
+page has a **Workshop** tab: it gathers these suggestions from all your projects,
+takes your own quick notes, and gives the command that starts improve mode on
+the ones you pick.
+

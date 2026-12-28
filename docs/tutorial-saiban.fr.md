@@ -292,3 +292,8 @@ skill. Il ne les applique jamais lui-même. Modifie
 symbolique de `~/.claude/agents/saiban-orchestrator.md` vers le fichier du repo pour que
 les modifications s'appliquent tout de suite.
 
+Quand tes skills sont liés à un clone (`./scripts/install.sh --link`), la page en
+direct a un onglet **Workshop** : il rassemble ces suggestions depuis tous tes
+projets, garde tes notes rapides, et donne la commande qui lance le mode improve
+sur celles que tu choisis.
+

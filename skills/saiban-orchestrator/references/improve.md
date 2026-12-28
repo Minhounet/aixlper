@@ -36,7 +36,10 @@ removed), not the current project's, except the push, see step 6.
 
 ## 2. Agree the scope
 
-Ask once, with a recommendation: all skills and agents, or named ones; which
+When the first message points to the `[>]` lines of
+`~/.claude/aixlper-notes.md` (picked in `court-live`'s Workshop tab), those
+lines are the scope, and their skills or agents the ones in scope: don't ask
+again. Otherwise ask once, with a recommendation: all skills and agents, or named ones; which
 evidence (this session only, or the project's history too). Skip what the
 first message already says. For exemplar code: which `Seen:` entries
 (all not yet harvested, by default) and any file or snippet the user points
@@ -61,6 +64,9 @@ paths that exist (check each before listing it):
 - `docs/ticket/*/retro.md`: difficulties logged during runs.
 - the `Improvements:` lines in those decision logs, and final reports'
   "Improvements" the user saved or pasted.
+- `~/.claude/aixlper-notes.md`: the author's own notes and picked
+  suggestions, `- [ ] <date> <skill> (<project>): <text>`; no project means
+  the author wrote it; `[x]` lines are settled, skip them.
 - `~/.claude/process-notes.md`: processes done by hand, repeated.
 - the session transcripts, `~/.claude/projects/<project dir>/*.jsonl` (the
   newest first, the current one included when the user asks about this
@@ -166,7 +172,11 @@ For each accepted proposal, in the clone:
    that line yields in this mode (the approval of step 5 stands for the
    commit, not for a push); say so when you report each commit.
 
-Never commit to the current project in this mode, and never change a file
+Then settle the notes: in `~/.claude/aixlper-notes.md`, turn `[>]` or `[ ]` into
+`[x]` on each line that was applied or rejected, and change nothing else in it.
+A line put off stays as it is.
+
+Never commit to the current project in this mode, and never change another file
 outside the clone.
 
 Say what takes effect when: a changed skill applies the next time it loads,

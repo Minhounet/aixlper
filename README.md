@@ -97,6 +97,10 @@ yours. It types only when the input line is empty: with a draft there, or a dial
 usual way. A leading `!` never runs a shell command. Without `ci`, start `claude` inside `tmux` with that variable
 set. The first message of a chat is still for the terminal. In `tmux`, hold Shift to select text with the mouse.
 
+**For who edits the skills:** where they are linked to a clone (`install.sh --link`), a second tab, *Workshop*, lists
+the suggestions that `ci` runs left in your projects' `docs/decisions/`, takes your quick notes, and gives the command
+that starts improve mode on the ones you pick. It changes no skill. Everything it keeps is in `~/.claude/aixlper-notes.md`.
+
 Start the server before the question comes; with no server,
 or with `--read-only`, nothing waits for the page.
 

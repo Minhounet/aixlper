@@ -531,3 +531,23 @@ marketplace.
   script; no translation tool, no language redirect: a link on each page.
 - `make validate` compares their structure (tags, classes, ids, skills in
   order), so a block added in one language only fails. The text isn't compared.
+
+### The Workshop tab: what to improve, for the author
+
+- Asked by the author: a second tab to improve aixlper easily. Mocked up first,
+  then approved: "What to improve" and "Quick note". "My versions" is for later.
+- It adds no process: `ci` already ends with "Improvements" in the decision
+  log, and improve mode already harvests them. They were only easy to forget.
+- One text file, `~/.claude/aixlper-notes.md`, is the whole state: the notes,
+  the picked lines `[>]`, the settled ones `[x]`. The page, improve mode and a
+  text editor all use it. Decision logs are never written.
+- The page starts nothing and changes no skill: it gives a command for the
+  terminal, always the same one, since the picked lines are in the file.
+- Shown only when the skills are linked to a clone: improve mode needs one,
+  and other users of the plugin never see the tab.
+- Nothing recognises two wordings of one idea: suggestions are grouped by
+  skill, and spotting repeats stays the inspector's work.
+- The real logs of three runs used four layouts for "Improvements": the reader
+  takes them all, and the skill now asks for `- <skill>: <change>` lines.
+- `workshop.py` is apart from `court_live.py` and loaded by the server only,
+  so the hooks stay as fast and can't fail on it.

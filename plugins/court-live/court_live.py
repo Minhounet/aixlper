@@ -77,6 +77,13 @@ MAIN = ""   # agent id of the session itself
 
 # --- hook: one event in, one line out ---------------------------------------
 
+
+def workshop():
+    """Loaded by the server only: a hook must start fast, and never fail on it."""
+    import workshop as module
+    return module
+
+
 def short(text, limit=160):
     text = " ".join(str(text or "").split())
     return text if len(text) <= limit else text[:limit - 1] + "…"
@@ -787,7 +794,7 @@ def repository(cwd):
 
 
 class Reader:
-    budget, costs, viewed, latest = None, None, 0, None
+    budget, costs, viewed, latest, folders = None, None, 0, None, ()
 
     def __init__(self, hours, answers=False):
         self.hours, self.answers, self.cache, self.settled = hours, answers, {}, {}
@@ -816,7 +823,7 @@ class Reader:
             if s["cwd"] not in self.repositories:
                 self.repositories[s["cwd"]] = repository(s["cwd"]) if s["cwd"] else ""
             s["repository"] = self.repositories[s["cwd"]]
-        folders = {s["cwd"] for s in sessions if s["cwd"]}
+        self.folders = folders = {s["cwd"] for s in sessions if s["cwd"]}
         asks = open_asks() if self.answers else {}
         live = [with_asks(s, asks, self.settled) for s in sessions if s["state"] != "ended"]
         return {"now": now, "answers": self.answers, "sessions": live, "cases": cases(sorted(folders)),
@@ -879,6 +886,12 @@ def make_server(port, hours, token):
                 self.reply(401, "text/plain", b"open the link printed by the server")
             elif path == "/version" and token and self.known():
                 self.reply(200, "text/plain", code_stamp.encode())
+            elif path == "/workshop" and token:
+                if not self.known():
+                    return self.reply(401, "text/plain", b"open the link printed by the server")
+                shop = workshop()
+                body = shop.view(repository, reader.folders) if shop.clone() else None
+                self.reply(200, "application/json", json.dumps(body, ensure_ascii=False).encode("utf-8", "replace"))
             elif path == "/state":
                 with lock:
                     body = json.dumps(reader.state(), ensure_ascii=False).encode("utf-8", "replace")
@@ -894,13 +907,17 @@ def make_server(port, hours, token):
                 self.reply(200, "text/plain", b"")
                 threading.Thread(target=self.server.shutdown).start()  # it waits for this request
                 return None
-            if urlsplit(self.path).path != "/answer":
+            if urlsplit(self.path).path not in ("/answer", "/workshop"):
                 return self.reply(404, "text/plain", b"not found")
             try:
                 size = int(self.headers.get("Content-Length") or 0)
                 if not 0 < size <= 200_000:
                     return self.reply(413, "text/plain", b"too long")
                 body = json.loads(self.rfile.read(size).decode("utf-8"))
+                if urlsplit(self.path).path == "/workshop":
+                    shop = workshop()
+                    code = shop.change(body, repository, reader.folders) if shop.clone() else 404
+                    return self.reply(code, "text/plain", b"")
                 with lock:  # one answer per request, even from two tabs
                     code = save_answer(body.get("id"), body.get("answer"))
             except (ValueError, AttributeError):
@@ -927,7 +944,8 @@ def make_server(port, hours, token):
 
 
 def stamp():
-    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+    here = Path(__file__)
+    return hashlib.sha256(here.read_bytes() + (here.parent / "workshop.py").read_bytes()).hexdigest()[:16]
 
 
 def running():

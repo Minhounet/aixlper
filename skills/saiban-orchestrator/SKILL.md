@@ -579,8 +579,9 @@ and commit it, so the start recap stops listing this work; on GUILTY keep it
    misfired, a rule that was unclear), each with the wording you would change.
    Never edit `saiban-orchestrator` or a skill yourself outside improve mode; the user
    can start improve mode on these. Say "none" if nothing came up.
-   Copy them into the decision log under `Improvements:`, so later runs
-   and improve mode can find them.
+   Copy them into the decision log under `Improvements:`, one line each,
+   `- <skill or agent>: <change>`, so later runs, improve mode and
+   `court-live`'s Workshop tab can find them.
 
    **Improve mode reminder:** end the report with one line recommending
    improve mode, with the reason, when an improvement you list repeats one

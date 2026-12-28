@@ -114,7 +114,7 @@ done
 # The plugin `ci` loads, as "<source under the repo>" -> aixlper-plugins/. A copy
 # and not a link: working on the plugin in a clone must not change the page and
 # the hooks of the sessions running meanwhile.
-PLUGIN_FILES=(.claude-plugin/plugin.json hooks/hooks.json court_live.py index.html versions.json)
+PLUGIN_FILES=(.claude-plugin/plugin.json hooks/hooks.json court_live.py workshop.py index.html versions.json)
 
 TEMPLATE="$SRC_DIR/settings.template.json"
 [ -f "$TEMPLATE" ] || die "missing $TEMPLATE"

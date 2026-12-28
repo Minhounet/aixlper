@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 import court_live as cl
+import workshop as ws
 
 HERE = Path(__file__).resolve().parent
 
@@ -388,6 +389,13 @@ class Answer(unittest.TestCase):
         cl.ALIVE.unlink()
         self.assertEqual((b"", b""), self.ask("Stop").communicate(timeout=3))
 
+    def test_workshop_needs_the_secret_and_a_clone(self):
+        with mock.patch.object(ws, "clone", lambda: None):
+            self.assertEqual((200, b"null"), self.http("GET", "/workshop"))
+            self.assertEqual(404, self.http("POST", "/workshop", {"do": "note"})[0])
+        self.assertEqual(401, self.http("GET", "/workshop", token="no")[0])
+        self.assertEqual(403, self.http("POST", "/workshop", {"do": "note"}, token="no")[0])
+
     def test_only_the_secret_link_opens_and_answers(self):
         self.assertEqual(401, self.http("GET", "/state", token="")[0])
         self.assertEqual(403, self.http("GET", "/state", host="evil.com")[0])
@@ -546,6 +554,7 @@ class Background(unittest.TestCase):
             port = str(taken.getsockname()[1])
             script = Path(d, "court_live.py")
             script.write_bytes((HERE / "court_live.py").read_bytes())
+            Path(d, "workshop.py").write_bytes((HERE / "workshop.py").read_bytes())
             data = str(Path(d, "data"))
             try:
                 first = self.run_cli(script, data, "up", "--port", port)
@@ -577,6 +586,82 @@ class Docket(unittest.TestCase):
             found = cl.cases([d])
             self.assertEqual([("a", "fix", "A or B?", "")],
                              [(c["topic"], c["mode"], c["waiting"], c["next"]) for c in found])
+
+
+class Workshop(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        home = Path(tmp.name).resolve()
+        self.home, self.clone, self.shop = home / ".claude", home / "aixlper", home / "shop"
+        for d in (self.home / "skills", self.clone / "skills" / "saiban-orchestrator", self.shop / "docs" / "decisions"):
+            d.mkdir(parents=True)
+        (self.clone / "CLAUDE.md").touch()
+        (home / ".claude.json").write_text(json.dumps({"projects": {str(self.shop): {}, "/gone": {}}}))
+        for target, name, value in ((ws, "HOME", self.home), (ws, "NOTES", self.home / "aixlper-notes.md")):
+            patch = mock.patch.object(target, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch = mock.patch.object(ws.Path, "home", lambda: home)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def log(self, text):
+        (self.shop / "docs" / "decisions" / "a.md").write_text(text, encoding="utf-8")
+
+    def shown(self):
+        return [(i["skill"], i["text"], i["state"]) for i in ws.view(cl.repository)["items"]]
+
+    def do(self, act, *found, **kw):
+        ids = [i["id"] for i in ws.view(cl.repository)["items"] if i["text"] in found]
+        return ws.change({"do": act, "ids": ids, **kw}, cl.repository)
+
+    def test_only_with_skills_linked_to_a_clone(self):
+        self.assertIsNone(ws.clone())
+        (self.home / "skills" / "saiban-orchestrator").mkdir()
+        self.assertIsNone(ws.clone())
+        (self.home / "skills" / "saiban-orchestrator").rmdir()
+        (self.home / "skills" / "saiban-orchestrator").symlink_to(self.clone / "skills" / "saiban-orchestrator")
+        self.assertEqual(self.clone, ws.clone())
+
+    def test_every_layout_seen_in_real_logs(self):
+        known = ws.names()
+        both = [("igiari-tdd", "plan: one. Two"), ("kurae-bash", "three")]
+        for text in ("Improvements:\n- igiari-tdd, plan: one. Two\n- kurae-bash: three",
+                     "- Improvements:\n  1. igiari-tdd, plan: one.\n     Two\n  2. kurae-bash: three\n- Next: x",
+                     "- Improvements: igiari-tdd plan: one. Two (2) kurae-bash: three\n\nmore text",
+                     "- Improvements: (1) `igiari-tdd` plan: one. Two\n(2) kurae-bash: three\n## Next\nkurae-bash: no",
+                     "## Improvements\n\n- igiari-tdd: plan: one. Two\n- kurae-bash: three"):
+            self.assertEqual(both, [(s, t.rstrip(" (2)")) for s, t in ws.suggestions(text, known)], text)
+        for text in ("Improvements: none", "- Improvements: None.", "Improvements:\n\n## Next\n- igiari-tdd: x", "No improvements"):
+            self.assertEqual([], ws.suggestions(text, known), text)
+        self.assertEqual([("other", "ask less often")], ws.suggestions("Improvements:\n- ask less often", known))
+
+    def test_note_pick_hide_and_back(self):
+        self.log("Improvements:\n- igiari-tdd: one\n- kurae-bash: two\n")
+        self.assertEqual(200, ws.change({"do": "note", "skill": "igiari-tdd", "text": " my\n- [x] note "}, cl.repository))
+        self.assertIn(("igiari-tdd", "my - [x] note", " "), self.shown())
+        self.assertEqual(200, self.do("pick", "one", "my - [x] note"))
+        self.assertEqual({"one": ">", "two": " ", "my - [x] note": ">"}, {t: s for _, t, s in self.shown()})
+        self.assertIn("igiari-tdd (shop): one", ws.NOTES.read_text())
+        self.do("pick", "two")  # replaces the last pick
+        self.do("done", "one")
+        self.assertEqual({"one": "x", "two": ">", "my - [x] note": " "}, {t: s for _, t, s in self.shown()})
+        self.do("back", "one")
+        self.assertEqual(3, len(self.shown()))
+        self.assertIn(("igiari-tdd", "one", " "), self.shown())
+
+    def test_what_you_wrote_by_hand_stays(self):
+        ws.NOTES.write_text("# mine\n\nfree text\n- [ ] 2026-01-02 kurae-bash: x\n")
+        self.do("done", "x")
+        self.assertEqual("# mine\n\nfree text\n- [x] 2026-01-02 kurae-bash: x\n", ws.NOTES.read_text())
+
+    def test_bad_requests_write_nothing(self):
+        for asked in ({}, {"do": "note", "skill": "rm", "text": "x"}, {"do": "note", "skill": "other", "text": " "},
+                      {"do": "note", "skill": "other", "text": 3}, {"do": "pick", "ids": []}, {"do": "pick", "ids": "x"}):
+            self.assertEqual(400, ws.change(asked, cl.repository), asked)
+        self.assertEqual(409, ws.change({"do": "pick", "ids": ["zz", 3]}, cl.repository))
+        self.assertFalse(ws.NOTES.exists())
 
 
 if __name__ == "__main__":
