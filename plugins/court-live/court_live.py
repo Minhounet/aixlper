@@ -66,7 +66,8 @@ SETTINGS = Path.home() / ".claude" / "settings.json"
 MANAGED = Path("/Library/Application Support/ClaudeCode" if sys.platform == "darwin" else "/etc/claude-code")
 BUDGET = Path.home() / ".claude" / "litellm-budget.py"
 COST = Path.home() / ".claude" / "cycle-cost.py"
-PAGE = Path(__file__).resolve().parent / "index.html"
+PAGE = Path(__file__).resolve().parent / "page"  # read at each request: edit a file, reload
+KINDS = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 VERSIONS = PAGE.with_name("versions.json")  # written by scripts/versions.py
 STALE = 6.0  # seconds without a touch: that server or that waiting hook is gone
 TERMINAL_ONLY = ("ExitPlanMode",)  # its choices also set the permission mode
@@ -880,8 +881,11 @@ def make_server(port, hours, token):
             path = urlsplit(self.path).path
             if self.refused():
                 self.reply(403, "text/plain", b"local access only")
-            elif path == "/":
-                self.reply(200, "text/html; charset=utf-8", PAGE.read_bytes())
+            elif re.fullmatch(r"/([\w-]+\.(html|css|js))?", path):  # never another folder
+                file = PAGE / (path[1:] or "index.html")
+                if not file.is_file():
+                    return self.reply(404, "text/plain", b"not found")
+                self.reply(200, KINDS[file.suffix] + "; charset=utf-8", file.read_bytes())
             elif path == "/state" and token and not self.known():
                 self.reply(401, "text/plain", b"open the link printed by the server")
             elif path == "/version" and token and self.known():
@@ -944,8 +948,10 @@ def make_server(port, hours, token):
 
 
 def stamp():
+    """Changes with the code and with the board's version, which the page shows."""
     here = Path(__file__)
-    return hashlib.sha256(here.read_bytes() + (here.parent / "workshop.py").read_bytes()).hexdigest()[:16]
+    code = here.read_bytes() + (here.parent / "workshop.py").read_bytes()
+    return hashlib.sha256(code + board_version().encode()).hexdigest()[:16]
 
 
 def running():

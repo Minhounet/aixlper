@@ -1,10 +1,15 @@
-.PHONY: validate versions eval eval-chain ci gemini-agents
+.PHONY: board validate versions eval eval-chain ci gemini-agents
 
 validate:
 	python3 scripts/validate_skills.py skills
 	python3 scripts/gemini_agents.py --check
 	python3 -B scripts/versions.py --check
 	python3 -B -m unittest discover plugins/court-live
+
+# The court-live page, straight from this clone: edit plugins/court-live/page/, reload.
+board:
+	python3 -B plugins/court-live/court_live.py down
+	python3 -B plugins/court-live/court_live.py serve
 
 # Gives a new version number to each skill or agent that changed. Run it before a commit.
 versions:

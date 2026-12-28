@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Court live</title>
+<link rel="stylesheet" href="style.css">
+<script>
+// Writes a mistake at the top of the page. The first one is the cause: the next ones are not shown.
+function problem(message, where) {
+  const box = document.getElementById("problem");
+  if (box && !box.textContent) box.textContent = "The page has a mistake in its code:\n" + message + "\n" + where;
+}
+addEventListener("error", e => e.message && problem(e.message, "in " + e.filename.split("/").pop() + ", line " + e.lineno));
+</script>
+<script type="module" src="app.js" onerror="problem('A file could not be loaded.', 'Check the names in the import lines, at the top of each .js file.')"></script>
+</head>
+<body>
+<!-- A mistake in the code is written here. -->
+<pre id="problem" role="alert"></pre>
+
+<!-- The page itself: app.js draws it here. -->
+<main id="app"><p>Loading. If this text stays, press F12 and read the Console.</p></main>
+
+<!-- The three animals. style.css shows them, and shout.js makes them shout. -->
+<div id="scene" aria-hidden="true"><svg viewBox="0 0 800 220">
+  <defs><pattern id="wall" width="130" height="220" patternUnits="userSpaceOnUse"><rect width="130" height="220" fill="#7a4a2b"/><rect x="10" y="16" width="110" height="150" fill="#6a3d22"/></pattern></defs>
+  <rect x="-2600" width="6000" height="220" fill="url(#wall)"/>
+  <path d="M290 0h220v170H290z" fill="#8f1f1a"/><path d="M290 0h24v170h-24zM486 0h24v170h-24z" fill="#d9a441"/>
+  <!-- Tanuki-saibankan, the judge -->
+  <path d="M340 170q0-58 60-58t60 58z" fill="#1d1a22"/><path d="M386 114l14 24 14-24z" fill="#f8f4e9"/>
+  <circle cx="366" cy="46" r="14" fill="#5a4032"/><circle cx="434" cy="46" r="14" fill="#5a4032"/><circle cx="366" cy="47" r="7" fill="#d8b48c"/><circle cx="434" cy="47" r="7" fill="#d8b48c"/>
+  <ellipse cx="400" cy="78" rx="46" ry="42" fill="#a97b52"/><ellipse cx="400" cy="98" rx="24" ry="18" fill="#ecd5b3"/>
+  <ellipse cx="380" cy="76" rx="15" ry="11" fill="#3b2920" transform="rotate(-18 380 76)"/><ellipse cx="420" cy="76" rx="15" ry="11" fill="#3b2920" transform="rotate(18 420 76)"/>
+  <circle cx="382" cy="75" r="5" fill="#fff"/><circle cx="418" cy="75" r="5" fill="#fff"/><circle cx="383" cy="76" r="2.5"/><circle cx="417" cy="76" r="2.5"/>
+  <ellipse cx="400" cy="90" rx="6" ry="4.5" fill="#1d1a22"/><path d="M391 101q9 6 18 0" fill="none" stroke="#3b2920" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M400 38q-20-10-10-30 22 6 10 30z" fill="#4fa35a"/><path d="M400 38L392 12" stroke="#2f6b39" stroke-width="2"/>
+  <g class="gavel"><path d="M448 132l52-26" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><rect x="484" y="84" width="24" height="42" rx="4" fill="#9a5b2c" stroke="#d9a441" stroke-width="3" transform="rotate(-26 496 105)"/></g>
+  <path d="M300 146h200l14 74H286z" fill="#5b321d"/><path d="M292 142h216v10H292z" fill="#d9a441"/>
+  <g fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"><path d="M400 164v36M376 172h48M388 202h24"/><path d="M376 172l-10 18h20zM424 172l-10 18h20z"/></g>
+  <!-- Harinezumi-bengoshi, the hedgehog lawyer -->
+  <g id="hedgehog">  <g fill="#4a3a32"><path d="M228 62L204 40L214 72Z"/><path d="M218 70L190 58L204 84Z"/><path d="M208 82L178 80L198 98Z"/><path d="M202 96L172 104L198 112Z"/><path d="M200 110L176 128L204 126Z"/><path d="M242 58L226 30L228 62Z"/><path d="M256 58L248 26L240 58Z"/><circle cx="236" cy="96" r="40"/></g>
+  <path d="M206 186q-2-54 36-54t40 54z" fill="#27489c"/><path d="M236 134l10 14 10-14z" fill="#fff"/><path d="M243 144h7l4 28-8 8-7-8z" fill="#c4160c"/>
+  <path d="M238 66q34 0 40 28 14 2 14 9t-18 9q-10 16-34 16-26-4-26-32t24-30z" fill="#edcfa4"/><circle cx="292" cy="102" r="6" fill="#1d1a22"/>
+  <circle cx="258" cy="90" r="5" fill="#1d1a22"/><path d="M246 78l19 6" stroke="#4a3a32" stroke-width="4" stroke-linecap="round"/><path class="calm" d="M254 113q8 8 16-1z" fill="#8f1f1a"/><g class="loud"><path d="M246 109q14 5 31-2 2 25-15 25-14 0-16-23z" fill="#8f1f1a"/><path d="M254 126q8-6 15 0-7 8-15 0z" fill="#e8837c"/></g>
+  <circle cx="224" cy="82" r="9" fill="#d8a878"/>
+  <path d="M262 150l44-12" stroke="#27489c" stroke-width="16" stroke-linecap="round"/><circle cx="313" cy="136" r="8" fill="#edcfa4"/><path d="M316 134l17-5" stroke="#edcfa4" stroke-width="6" stroke-linecap="round"/></g>
+  <g class="loud shout" transform="translate(-184 0)"><path d="M434 30l9-5-5-12 16 4 8-14 14 9 16-10 10 9 18-8 5 11 17-4-3 13 12 6-11 7 6 12-17-2-8 12-15-8-15 10-11-9-17 8-6-11-17 4 4-12z" fill="#c4160c"/><text x="492" y="34" text-anchor="middle" transform="rotate(-5 492 29)" fill="#fff" font-family="Impact,'Arial Black',sans-serif" font-style="italic" font-weight="900" font-size="17" textLength="92" lengthAdjust="spacingAndGlyphs">NOT SO FAST!</text></g>
+  <path d="M130 178h160v42H130z" fill="#5b321d"/><path d="M124 172h172v9H124z" fill="#d9a441"/>
+  <!-- Kitsune-kenji, the fox prosecutor -->
+  <g id="fox" transform="translate(20 0)"><path d="M600 182q52 2 58-42 4-30-14-46 4 26-14 38-24 14-34 42z" fill="#8b93a6"/><path d="M658 140q4-30-14-46 3 18-5 30 8 8 19 16z" fill="#f4f1ea"/>
+  <path d="M524 186q0-54 44-54t46 54z" fill="#7d1f33"/><path d="M546 136l-14 26 16-4 6 28h8l4-52zM590 136l14 26-16-4-6 28h-8l-6-52z" fill="#5c1425"/>
+  <path d="M552 120h32l-4 16 9 9-7 7 7 10-10 6-11 8-11-8-10-6 7-10-7-7 9-9z" fill="#fff"/><path d="M553 147q15 9 30 0M553 162q15 9 30 0" fill="none" stroke="#b4bbcd" stroke-width="2.5"/><circle cx="568" cy="134" r="4.5" fill="#d9a441"/>
+  <g transform="translate(70 9) scale(.88)"><path d="M548 68L540 18L576 50Z" fill="#6f778b"/><path d="M582 52L612 20L608 76Z" fill="#6f778b"/><path d="M552 56L547 32L565 48Z" fill="#3a3f4e"/><path d="M590 54L606 36L603 66Z" fill="#3a3f4e"/>
+  <path d="M574 46q38 2 38 44 0 40-42 40-18 0-28-14l-28-8q-6-4 0-9 18-3 24-18 6-35 36-35z" fill="#a4acbd"/>
+  <path d="M514 99q18-3 26-12 12 14 32 14 18 0 34 10-10 19-36 19-18 0-28-14l-28-8q-6-4 0-9z" fill="#f4f1ea"/>
+  <ellipse cx="514" cy="101" rx="6" ry="5" fill="#1d1a22"/><path class="rest" d="M526 111q12 4 20-3" fill="none" stroke="#1d1a22" stroke-width="2.5" stroke-linecap="round"/><g class="accuse"><path d="M522 108q14 4 30-3 1 25-13 25-13-1-17-22z" fill="#8f1f1a"/><path d="M530 123q7-6 14 0-6 8-14 0z" fill="#e8837c"/></g>
+  <path d="M543 84q8-7 17 1-9 5-17-1z" fill="#fff"/><circle cx="550" cy="84" r="3.5" fill="#1d1a22"/><path d="M539 76l22 3" stroke="#3a3f4e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M610 82q4-42-38-42-28 0-34 26 14-10 26-8-6 6-6 14 14-12 28-8 16 4 24 18z" fill="#dfe3ec"/>
+  </g><g class="rest"><path d="M536 146l-12 20" stroke="#7d1f33" stroke-width="17" stroke-linecap="round"/><path d="M516 163l12 7" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="517" cy="173" r="7" fill="#a4acbd"/></g>
+  <g class="accuse"><path d="M538 148l-32-8" stroke="#7d1f33" stroke-width="17" stroke-linecap="round"/><path d="M499 132l-3 13" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="489" cy="136" r="8" fill="#a4acbd"/><path d="M486 134l-18-4" stroke="#a4acbd" stroke-width="6" stroke-linecap="round"/></g></g>
+  <g class="accuse shout"><path d="M434 30l9-5-5-12 16 4 8-14 14 9 16-10 10 9 18-8 5 11 17-4-3 13 12 6-11 7 6 12-17-2-8 12-15-8-15 10-11-9-17 8-6-11-17 4 4-12z" fill="#c4160c"/><text x="492" y="34" text-anchor="middle" transform="rotate(-5 492 29)" fill="#fff" font-family="Impact,'Arial Black',sans-serif" font-style="italic" font-weight="900" font-size="17" textLength="88" lengthAdjust="spacingAndGlyphs">OBJECTION!</text></g>
+  <path d="M510 178h160v42H510z" fill="#5b321d"/><path d="M504 172h172v9H504z" fill="#d9a441"/>
+</svg></div>
+<div id="yell" aria-hidden="true"></div>
+</body>
+</html>

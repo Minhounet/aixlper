@@ -1,0 +1,125 @@
+/* How the page looks. First the plain style, then the court style (everything under .court). */
+:root { color-scheme: light dark;
+  --bg:#f4f1ea; --card:#fffdf8; --ink:#231f1a; --soft:#6a6258; --line:#ddd5c7;
+  --wait:#b3261e; --wait-bg:#fdecea; --turn:#8a5a00; --work:#1f6b45; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#181613; --card:#221f1b; --ink:#f0ebe2; --soft:#aaa194; --line:#3a352e;
+  --wait:#ff9a8f; --wait-bg:#3b1d1a; --turn:#e8b75a; --work:#79cfa0; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,sans-serif }
+main { max-width:1100px; margin:auto; padding:20px 16px 48px }
+header { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:baseline; justify-content:space-between }
+h1 { font-size:22px; margin:0 } h2 { font-size:17px; margin:28px 0 10px }
+#link { color:var(--soft); font-size:14px } #link.lost { color:var(--wait); font-weight:600 }
+.grid { display:grid; align-items:start; gap:12px; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)) }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow-wrap:anywhere }
+.wait { background:var(--wait-bg); border-color:var(--wait) } .wait .big { font-size:20px; margin:6px 0 }
+.row { display:flex; gap:12px; justify-content:space-between; align-items:baseline }
+.row > :last-child { flex:none; font-variant-numeric:tabular-nums }
+.soft { color:var(--soft); font-size:14px } .name { font-weight:600 }
+.wait .tag, .waiting { color:var(--wait) } .your_turn, .error { color:var(--turn) } .working { color:var(--work) }
+.tag { font-size:14px; font-weight:600 }
+ul { list-style:none; margin:10px 0 0; padding:0 } li { border-top:1px solid var(--line); padding:7px 0 }
+li:last-child { padding-bottom:0 } li.sub { padding-left:16px }
+button { font:inherit; font-weight:600; min-height:40px; padding:6px 16px; border-radius:6px; border:1px solid var(--ink); background:none; color:var(--ink); cursor:pointer }
+button.main { background:var(--ink); color:var(--card) } button:disabled { opacity:.5; cursor:default }
+:focus-visible { outline:3px solid var(--turn); outline-offset:2px }
+textarea { font:inherit; width:100%; margin-top:8px; padding:8px; border:1px solid var(--soft); border-radius:6px; background:var(--card); color:var(--ink); resize:vertical }
+pre { margin:4px 0 0; padding:8px 10px; max-height:260px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--card); border:1px solid var(--line); border-radius:6px; font:13px/1.45 ui-monospace,monospace }
+pre.said { font:15px/1.45 system-ui,sans-serif; background:none }
+.acts { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px } .acts .soft { flex:1 1 100% } .acts .soft:empty { display:none }
+.key { margin-top:10px }
+fieldset { border:0; margin:10px 0 0; padding:0 } legend { font-size:18px; padding:0; white-space:pre-wrap }
+label.opt { display:flex; gap:10px; padding:7px 0; cursor:pointer } label.opt input { flex:none; width:18px; height:18px; margin:3px 0 0 }
+label.opt .soft { display:block }
+/* Each chat has its colour, on its name and its edge, never on a state. */
+.card[data-chat] { border-left:7px solid var(--chat) } .plate[data-emoji]::before { content:attr(data-emoji) " " }
+.alone, .alone > .grid { display:contents }  /* a project with one chat has no frame */
+.team { grid-column:1/-1; border:2px dashed var(--soft); border-radius:10px; padding:12px 14px 14px } .team > .name { margin-bottom:10px }
+.court .team { border-color:var(--gold); padding:14px 18px 20px; background:#0003 } .court .team > .name { margin-bottom:30px; color:#f3dfbf }
+.dot { display:inline-block; width:11px; height:11px; margin-left:9px; border-radius:50%; background:var(--work) }
+@media (prefers-reduced-motion:no-preference) { .dot { animation:pulse 1.4s ease-in-out infinite } }
+@keyframes pulse { 0%,100% { opacity:1; box-shadow:0 0 0 0 var(--work) } 50% { opacity:.25; box-shadow:0 0 0 5px transparent } }
+#floor, .team .grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr)) }
+.ask { margin-top:10px; border-top:1px solid var(--line); padding-top:8px } .asks:not(:empty) { margin-bottom:14px } #floor .card { scroll-margin-top:120px }
+/* The counts stay in sight: the waiting one leads to its card. */
+#counts { display:flex; flex-wrap:wrap; align-items:center; gap:4px 28px; margin:14px 0; padding:6px 4px; position:sticky; top:0; z-index:3; background:var(--bg) }
+#counts button { min-height:0; padding:0 14px 0 10px; border-color:var(--wait) } #counts b { font-size:26px; margin-right:6px; font-variant-numeric:tabular-nums }
+.head { display:flex; flex-wrap:wrap; gap:0 16px; align-items:center; justify-content:space-between } .head button { min-height:34px; padding:3px 14px; font-size:14px }
+.court .head { margin-bottom:0 } .court #floor { margin-top:10px }
+.more { margin-top:12px; border-top:1px solid var(--line); padding-top:4px }
+.task { font-size:18px; font-weight:600; margin:4px 0 0 }
+.bar { position:relative; height:16px; margin:12px 0 4px; border-radius:4px; overflow:hidden; background:var(--line) }
+.bar i { position:absolute; top:0; bottom:0; min-width:2px } .bar .b-working { background:var(--work) } .bar .b-waiting  { background:var(--wait) } .bar .b-your_turn, .bar .b-error { background:var(--turn) }
+.step { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+summary { cursor:pointer; padding:8px 0; font-weight:600; font-size:15px } details { margin-top:4px }
+.risk { color:var(--wait); font-weight:600 }
+#tabs { display:flex; gap:8px; margin-top:22px; border-bottom:3px solid var(--line) } .court #tabs { border-color:var(--gold) } #tabs[hidden], #chats[hidden], #workshop[hidden] { display:none }
+#tabs button { border-radius:8px 8px 0 0; border-bottom:0 } #tabs [aria-pressed=true] { background:var(--ink); color:var(--card) } .court #tabs [aria-pressed=true] { background:var(--gold); border-color:var(--gold); color:#2a1606 }
+#workshop .grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); margin-top:34px } .wish { display:flex; gap:12px; padding:11px 0; cursor:pointer } .wish input { flex:none; width:20px; height:20px; margin:2px 0 0 } .wish > div { min-width:0 }
+.dock { position:sticky; bottom:0; margin:10px -4px 0; padding:2px 4px 10px; background:var(--card); border-top:1px solid var(--line) } .dock:empty { display:none }
+@media (max-width:940px) { #workshop .card:last-child { order:-1 } }
+.skill { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-weight:700 } .picked { color:var(--turn); font-weight:700 }
+select { font:inherit; max-width:100%; min-height:40px; margin-top:8px; padding:6px 10px; color:var(--ink); background:var(--card); border:1px solid var(--soft); border-radius:6px } .court select { background:#0a1026; border-color:#8793bd }
+.fold { min-height:34px; padding:3px 14px; font-size:14px }
+.legend { margin-top:20px; display:flex; flex-wrap:wrap; gap:2px 18px } .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px }
+.facts { display:flex; flex-wrap:wrap; gap:2px 20px; margin-top:8px } .facts .soft:empty { display:none }
+#total:empty, .cost:empty { display:none } .court #total { padding:0 4px }
+.budget { margin-top:14px; white-space:pre-line } .budget .row { flex-wrap:wrap; gap:2px 16px } .budget .row > :last-child { flex:0 1 auto }
+.meter { height:12px; margin:6px 0 0; border-radius:4px; overflow:hidden; background:var(--line) } .meter i { display:block; height:100%; background:var(--work) }
+.meter.warn i { background:var(--turn) } .meter.critical i { background:var(--wait) }
+p { margin:6px 0 0 } .empty { color:var(--soft); margin:0 }
+
+/* Court style (body.court). AIXLPER_NO_COURT=1 leaves the plain page above. */
+#scene, .burst, #yell { display:none }
+.court { color-scheme:dark; --bg:#20130f; --card:#141d3b; --ink:#f8f4e9; --soft:#b9c0d8; --line:#3d4a78;
+  --wait:#ff8a7a; --wait-bg:#141d3b; --turn:#ffc94d; --work:#7fe0a8; --gold:#d9a441;
+  background:#20130f repeating-linear-gradient(90deg,#2b1a14 0 118px,#1b0f0c 118px 122px) }
+/* Fixed height, centred, the wall and the desks running past the drawing: never cropped top or bottom. */
+.court #scene { display:flex; justify-content:center; height:190px; overflow:hidden; border-bottom:6px solid var(--gold) }
+#scene svg { flex:none; height:100%; aspect-ratio:800/220; overflow:visible }
+.court main { padding-top:0 }
+.court header { background:#5b321d; border:3px solid var(--gold); border-top:0; border-radius:0 0 10px 10px; padding:10px 18px; margin:0 auto }
+.court h1 { font:700 24px/1.2 Georgia,serif } .court header #link { color:#f3dfbf } .court header #link.lost { color:#ffc2b8 }
+.court h2 { display:inline-block; font:700 18px/1.2 Georgia,serif; margin:28px 0 22px; padding:7px 26px 7px 14px; color:#2a1606;
+  background:var(--gold); clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%) }
+/* A card is a dialogue box: who speaks is on the plate over its edge. */
+.court .grid { gap:28px 16px }
+.court .card { position:relative; border:3px solid #c9d2ef; border-radius:8px; padding:26px 18px 16px; box-shadow:0 0 0 3px #0a0f22,0 8px 18px #0008 }
+.court .plate { position:absolute; top:-17px; left:12px; max-width:calc(100% - 110px); padding:3px 14px; border:2px solid #c9d2ef; border-radius:6px;
+  background:#2f4fa8; color:#fff; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.court .wait { border-color:#ff6a55 } .court .wait .plate { max-width:calc(100% - 190px) } .court .card:not(.wait) > .burst { display:none }
+.court .card[data-chat] { border-left:9px solid color-mix(in srgb,var(--chat) 65%,#fff) } .court [data-chat] .plate { background:var(--chat) }
+.court .burst { display:block; position:absolute; top:-26px; right:-6px; padding:15px 24px 16px; color:#fff; background:#c4160c;
+  font:italic 900 19px/1 Impact,"Arial Black",sans-serif; letter-spacing:.5px; transform:rotate(-5deg);
+  clip-path:polygon(0 38%,9% 30%,4% 8%,20% 17%,30% 0,40% 14%,55% 1%,63% 15%,82% 3%,84% 20%,100% 16%,93% 41%,100% 60%,91% 68%,95% 95%,78% 84%,68% 100%,57% 86%,42% 99%,34% 85%,16% 97%,15% 78%,1% 80%,8% 58%) }
+.court pre { background:#0a1026; border-color:var(--line) } .court pre.said { background:none; border:0; padding:0; color:#b8f5cf }
+.court textarea::placeholder { color:#a3acca; opacity:1 }
+.court textarea { background:#0a1026; border-color:#8793bd }
+.court button { border-color:#c9d2ef } .court button.main { background:var(--turn); border-color:var(--turn); color:#241503 }
+.court button:not(:disabled):hover { filter:brightness(1.15) }
+.court .budget { color:#f8f4e9; padding:0 4px } .court .meter { height:14px; background:#0a0f22; border:2px solid var(--gold) }
+/* The docket is paper: the court record. */
+.court #docket .card { --ink:#2c1c0e; --soft:#6b5138; --turn:#8a3d00; background:#f1e2bf; color:var(--ink); border-color:#8d6a3c; border-radius:3px }
+.court #docket .plate { background:#8d6a3c; border-color:#5f4420 }
+.court .empty { color:#e2d2b8 }
+.court #yell.on { display:grid; place-items:center; position:fixed; inset:0; pointer-events:none; z-index:9 }
+.court #yell.animal { grid-auto-flow:column; justify-content:center; background:#000a }
+.court #yell svg { height:min(56vh,29vw,480px); aspect-ratio:1.18; overflow:visible; animation:jump .28s ease-out }
+.court #yell.fox svg { order:1 }
+@keyframes jump { from { transform:translateY(60%) scale(.7); opacity:0 } }
+.court #yell.animal .burst { font-size:min(6vw,96px); white-space:nowrap }
+.court #yell .burst { position:static; font-size:min(15vw,96px); padding:.8em 1.1em .85em; animation:slam .22s ease-out }
+@keyframes slam { from { transform:rotate(-5deg) scale(2.4); opacity:0 } }
+/* The prosecutor points and shouts for as long as kenji-reviewer checks the work, the lawyer for as long as a chat waits. */
+#scene .accuse, .reviewing #scene .rest { display:none } .reviewing #scene .accuse { display:inline }
+#scene .loud, .holding #scene .calm { display:none } .holding #scene .loud { display:inline }
+@media (prefers-reduced-motion:no-preference) { .court .shout { transform-box:fill-box; transform-origin:center; animation:slam-in .3s ease-out } }
+@keyframes slam-in { from { transform:scale(2.6); opacity:0 } }
+@media (prefers-reduced-motion:no-preference) { .court .gavel { transform-origin:470px 128px; animation:gavel 7s infinite } }
+@keyframes gavel { 0%,92%,100% { transform:none } 95% { transform:rotate(-24deg) } 97% { transform:rotate(5deg) } }
+@media (prefers-reduced-motion:reduce) { .court #yell .burst, .court #yell svg { animation:none } }
+@media (max-width:600px) { .court #yell.animal { grid-auto-flow:row; align-content:center } .court #yell.fox svg { order:0 } .court #yell.animal svg { height:44vw; margin:auto } .court #yell.animal .burst { font-size:12vw }
+  .court #scene { height:150px } .court h1 { font-size:20px } }
+#problem { white-space:pre-wrap; margin:0; padding:12px 16px; background:#8f1f1a; color:#fff; font:14px/1.5 ui-monospace,monospace } #problem:empty { display:none }
+body { display:flex; flex-direction:column } main { width:100% } #scene { order:-1 }  /* the drawing is last in the file, first on screen */

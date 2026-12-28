@@ -114,7 +114,7 @@ done
 # The plugin `ci` loads, as "<source under the repo>" -> aixlper-plugins/. A copy
 # and not a link: working on the plugin in a clone must not change the page and
 # the hooks of the sessions running meanwhile.
-PLUGIN_FILES=(.claude-plugin/plugin.json hooks/hooks.json court_live.py workshop.py index.html versions.json)
+PLUGIN_FILES=(.claude-plugin/plugin.json hooks/hooks.json court_live.py workshop.py versions.json)
 
 TEMPLATE="$SRC_DIR/settings.template.json"
 [ -f "$TEMPLATE" ] || die "missing $TEMPLATE"
@@ -235,6 +235,10 @@ for f in "${CONFIG_FILES[@]}"; do
 done
 
 # No backup here: these are program files, never hand-edited configuration.
+[ "$DRY_RUN" -eq 1 ] || rm -f "$TARGET_DIR/aixlper-plugins/court-live/index.html"  # the page before page/
+for page in "$SRC_DIR"/../plugins/court-live/page/*; do
+  PLUGIN_FILES+=("page/${page##*/}")
+done
 for f in "${PLUGIN_FILES[@]}"; do
   src="$SRC_DIR/../plugins/court-live/$f"
   dest="$TARGET_DIR/aixlper-plugins/court-live/$f"

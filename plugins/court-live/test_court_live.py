@@ -392,6 +392,15 @@ class Answer(unittest.TestCase):
         cl.ALIVE.unlink()
         self.assertEqual((b"", b""), self.ask("Stop").communicate(timeout=3))
 
+    def test_only_the_files_of_the_page_are_served(self):
+        for file in sorted((HERE / "page").iterdir()):
+            code, body = self.http("GET", "/" + file.name, token="")
+            shown = file.suffix in cl.KINDS
+            self.assertEqual((200, file.read_bytes()) if shown else (404, b"not found"), (code, body), file.name)
+        self.assertEqual((HERE / "page" / "index.html").read_bytes(), self.http("GET", "/")[1])
+        for path in ("/../court_live.py", "/..%2fcourt_live.py", "/page/app.js", "/none.js", "/versions.json", "/.js"):
+            self.assertEqual(404, self.http("GET", path)[0], path)
+
     def test_workshop_needs_the_secret_and_a_clone(self):
         with mock.patch.object(ws, "clone", lambda: None):
             self.assertEqual((200, b"null"), self.http("GET", "/workshop"))

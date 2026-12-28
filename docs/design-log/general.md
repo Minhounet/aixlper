@@ -551,3 +551,18 @@ marketplace.
   takes them all, and the skill now asks for `- <skill>: <change>` lines.
 - `workshop.py` is apart from `court_live.py` and loaded by the server only,
   so the hooks stay as fast and can't fail on it.
+
+### The page moves to Vue, without a build step
+
+- The author's rule: "if you are not here I must be able to do something". One
+  file of 660 lines that built its HTML in JavaScript didn't allow it.
+- Vue 3 from one file kept in the repository: works offline, no npm, no build.
+  `.vue` files would need a build, so each component is a plain `.js` file with
+  its template on top. One job per file, `app.js` first.
+- Vue's development version, though bigger (580 KB, local): the production one
+  says nothing useful on a typo. Its warnings are written on the page.
+- What you type is kept by request, outside the components: a card that moves
+  to another frame can't lose it.
+- Checked against the old page: same data, 42 views, identical to the pixel but
+  for a gap that is gone on the empty page. That comparison was thrown away.
+- The server gives only the `.html`, `.css` and `.js` files of `page/`, by name.

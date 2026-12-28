@@ -405,7 +405,9 @@ in place on every run so it is never duplicated; `--no-shell` skips it.
 `~/.claude/aixlper-plugins/` (never a link: a clone being edited must not
 change the running sessions' hooks) and starts its page (`court_live.py up`);
 `court` prints the link again. A new file in that plugin goes in the
-installer's `PLUGIN_FILES`.
+installer's `PLUGIN_FILES`; what is in its `page/` is copied as it is. The page is
+Vue without a build step, by decision: the author must be able to change it alone.
+Keep it that way (no npm, one job per file, readable templates): `docs/court-live.md`.
 
 **Renaming a skill or agent:** add a line to `scripts/retired-names.txt`
 (never remove one). `install.sh` removes retired skills, and with `--link`
