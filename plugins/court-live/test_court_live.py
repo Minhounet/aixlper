@@ -108,6 +108,38 @@ class Gist(unittest.TestCase):
         self.assertEqual(("", []), cl.gist("WebFetch", {"url": "u"}))
 
 
+class Typing(unittest.TestCase):
+    RULE = "\x1b[38;5;244m" + "─" * 60
+
+    def box(self, *lines, end=""):
+        return "\n".join(["● ok.", self.RULE, *lines, self.RULE + end, "  ? for shortcuts"])
+
+    def test_only_an_empty_input_box_is_written_in(self):
+        self.assertTrue(cl.input_is_empty(self.box("\x1b[39m❯\xa0")))
+        self.assertTrue(cl.input_is_empty(self.box("❯\xa0", end=" helper ─")))
+        self.assertTrue(cl.input_is_empty(self.box("❯\xa0\x1b[2mrun the tests\x1b[0m")))
+        for draft in (["❯\xa0half"], ["❯\xa0one", "  two"], ["❯\xa0", "  two"], ["!\xa0ls"], ["❯\xa0\x1b[38;5;153m/clear"]):
+            self.assertFalse(cl.input_is_empty(self.box(*draft)), draft)
+        self.assertFalse(cl.input_is_empty("  ❯ 1. Yes\n    2. No"))
+        self.assertFalse(cl.input_is_empty(""))
+
+    def test_what_is_typed(self):
+        calls = []
+        def tmux(*args, text=None):
+            calls.append((args[0], text))
+            return self.box("❯\xa0")
+        with mock.patch.object(cl, "tmux", tmux), mock.patch.object(cl.time, "sleep"):
+            self.assertTrue(cl.type_message("%0", "!ls\x1b[201~\r\n\tb"))
+        self.assertIn(("load-buffer", " !ls[201~\n    b "), calls)
+        self.assertEqual("send-keys", calls[-1][0])
+
+    def test_off_unless_asked(self):
+        with mock.patch.dict(cl.os.environ, {"TMUX": "x", "TMUX_PANE": "%3", "AIXLPER_LIVE_WRITE": ""}):
+            self.assertEqual("", cl.writable_pane())
+            cl.os.environ["AIXLPER_LIVE_WRITE"] = "on"
+            self.assertEqual("%3", cl.writable_pane())
+
+
 class Outcome(unittest.TestCase):
     def test_the_status_line_not_the_save_point(self):
         save = "💾 Save point: /clear is safe. Resume with: resume engine"

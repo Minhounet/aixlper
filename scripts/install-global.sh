@@ -45,6 +45,7 @@
 #     page started in the background and its link printed first
 #     (AIXLPER_LIVE=off: neither).
 # The `court` command prints that link again; `court down` stops the page.
+# AIXLPER_LIVE_WRITE=on runs ci inside tmux, so the page can type your next message.
 # It lives in a block between "# >>> aixlper >>>" and "# <<< aixlper <<<":
 # re-running replaces that block in place, so it is never duplicated, and
 # nothing else in the file is touched.
@@ -346,7 +347,18 @@ function ci {
     extra+=(--plugin-dir \"\$live\")
     python3 \"\$live/court_live.py\" up >&2 || true
   fi
-  claude --agent saiban-orchestrator --permission-mode acceptEdits \"\${extra[@]}\" \"\$@\"
+  local cmd=(claude --agent saiban-orchestrator --permission-mode acceptEdits \"\${extra[@]}\" \"\$@\")
+  if [ \"\${AIXLPER_LIVE_WRITE:-}\" = on ] && [ \"\${AIXLPER_LIVE:-}\" != off ] && [ -z \"\${TMUX:-}\" ] && [ -t 0 ] && [ -t 1 ]; then
+    if command -v tmux >/dev/null 2>&1; then
+      cmd=(\"\${cmd[@]/%;/\\\\;}\")
+      tmux -u -L \"aixlper-\$\$\" -f /dev/null start-server \\; set -g prefix None \\; set -g status off \\; set -g mouse on \\; \\
+        set -g history-limit 50000 \\; set -g default-terminal tmux-256color \\; set -sg escape-time 10 \\; \\
+        set -sg extended-keys on \\; set -ga terminal-features ',*:RGB' \\; new-session \"\${cmd[@]}\"
+      return
+    fi
+    echo 'AIXLPER_LIVE_WRITE needs tmux: starting without it.' >&2
+  fi
+  \"\${cmd[@]}\"
 }
 function court {
   python3 \"\$HOME/.claude/aixlper-plugins/court-live/court_live.py\" \"\${@:-up}\"

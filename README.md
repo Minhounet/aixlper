@@ -89,7 +89,15 @@ You can answer in the page or in the terminal: the first answer wins. Permission
 well from the page. A free message at the end of a turn reaches Claude as a hook message, not as yours: Sonnet
 refused to take an approval from it. `chottomatte-archi` and `igiari-tdd` ask for their plans as questions, so you
 can approve or edit those from the page. Claude Code's own plan mode, and the next message after you press Esc, are for the
-terminal only. Start the server before the question comes; with no server,
+terminal only.
+
+**Option, off by default: write to Claude from the page.** With `export AIXLPER_LIVE_WRITE=on` in `~/.bashrc`, `ci`
+runs inside `tmux`, and the message box at the end of a turn types your text in the terminal, as a real prompt of
+yours. It types only when the input line is empty: with a draft there, or a dialog open, the message goes the
+usual way. A leading `!` never runs a shell command. Without `ci`, start `claude` inside `tmux` with that variable
+set. The first message of a chat is still for the terminal. In `tmux`, hold Shift to select text with the mouse.
+
+Start the server before the question comes; with no server,
 or with `--read-only`, nothing waits for the page.
 
 It listens on this machine only, and the link carries a secret that changes at each start: whoever has it can

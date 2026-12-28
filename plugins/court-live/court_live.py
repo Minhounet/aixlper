@@ -34,7 +34,8 @@ While the server runs, the link is also in server.json, readable by you only.
 Kept in the files: tool names, file names, command descriptions (never the
 command itself), and the first characters of prompts, questions and final
 messages. They stay on this machine, readable by you only; delete the folder at
-any time. AIXLPER_LIVE=off stops the recording, AIXLPER_NO_COURT=1 gives the
+any time. AIXLPER_LIVE_WRITE=on, for a session in tmux, types the page's message in
+the terminal, as yours; without it Claude gets it as a hook message. AIXLPER_LIVE=off stops the recording, AIXLPER_NO_COURT=1 gives the
 page plain titles. Standard library only.
 """
 
@@ -354,6 +355,53 @@ def headless():
     return "-p" in args or "--print" in args
 
 
+def tmux(*args, text=None):
+    return subprocess.run(["tmux", *args], input=text, capture_output=True, encoding="utf-8",
+                          errors="replace", timeout=3, check=True).stdout
+
+
+def writable_pane():
+    """The tmux pane of this session when the user turned the option on, or ""."""
+    if os.environ.get("AIXLPER_LIVE_WRITE") != "on" or not os.environ.get("TMUX"):
+        return ""
+    return os.environ.get("TMUX_PANE", "")
+
+
+def input_is_empty(screen):
+    """Whether Claude Code's input box, between its two lines, holds no draft.
+    `screen` keeps the colours: a suggestion is grey, what the user typed isn't."""
+    plain = [re.sub(r"\x1b\[[\d;:]*m", "", line).strip() for line in screen.splitlines()]
+    rules = [i for i, line in enumerate(plain) if re.fullmatch(r"─{10,}(?: .* ─+)?", line)]
+    if len(rules) < 2 or rules[-1] - rules[-2] != 2:
+        return False
+    typed = re.sub(r"\x1b\[(?:[\d;]*;)?(?:2|38;5;24\d)m[^\x1b]*", "", screen.splitlines()[rules[-1] - 1])
+    return re.sub(r"\x1b\[[\d;:]*m", "", typed).strip() == "❯"
+
+
+def type_message(pane, message):
+    """Types the message in the terminal, as the user would. False when the user has
+    a draft there or anything looks unusual: nothing was typed then."""
+    try:
+        if not input_is_empty(tmux("capture-pane", "-p", "-e", "-t", pane)):
+            return False
+        # No control character: one could end the paste, and the rest would be keys.
+        message = "".join(c for c in message.replace("\r\n", "\n").replace("\t", "    ")
+                          if c == "\n" or c.isprintable())
+        # A first "!" would run a shell command. The last space closes a completion menu.
+        message = (" " if message.startswith("!") else "") + message + " "
+        tmux("load-buffer", "-b", "court-live", "-", text=message)
+        tmux("copy-mode", "-q", "-t", pane)  # in case the user scrolled up
+        tmux("paste-buffer", "-p", "-d", "-b", "court-live", "-t", pane)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    try:
+        time.sleep(0.4)
+        tmux("send-keys", "-t", pane, "Enter")
+    except (OSError, subprocess.SubprocessError):
+        pass  # it is in the input box: sending it the other way too would double it
+    return True
+
+
 def answer():
     """The exit code of the hook. On any doubt, silence: the terminal keeps the question."""
     try:
@@ -362,12 +410,17 @@ def answer():
         if not data or not fresh(ALIVE) or headless():
             return 0
         ask = to_ask(data, session)
+        pane = writable_pane() if ask and ask["kind"] == "reply" else ""
+        if pane:
+            ask["typed"] = True
         given = wait_for_answer(ask) if ask else None
         if not given:
             return 0
         event = {"t": round(time.time(), 3), "e": "WebAnswer", "agent": ask["agent"],
                  "kind": ask["kind"], "tool": ask.get("tool"), "detail": ask.get("detail", "")}
         if ask["kind"] == "reply":
+            if pane and type_message(pane, given["text"]):
+                return 0
             record(session, {**event, "text": short(given["text"], 120)})
             # Exit code 2 of an asyncRewake hook wakes Claude with this text.
             message = ("The user sent their next message from the court-live web page, "
@@ -616,7 +669,7 @@ def with_asks(session, asks, settled):
             continue
         if ask["kind"] == "reply":
             if session["state"] == "your_turn":
-                reply = {"id": name, "message": ask["message"]}
+                reply = {"id": name, "message": ask["message"], "typed": ask.get("typed", False)}
             continue
         key = [ask["agent"], ask["tool"], ask["detail"]]
         mine = (session["id"], *key)

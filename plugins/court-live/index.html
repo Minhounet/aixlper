@@ -356,7 +356,7 @@ function questionForm(w) {
   return [...sets, el("div", "acts", go, note)];
 }
 function replyForm(r) {
-  const note = el("span", "soft"), text = field("Your next message. Claude may ask you to confirm it in the terminal", 3);
+  const note = el("span", "soft"), text = field(r.typed ? "Write to Claude: it is typed in the terminal for you" : "Your next message. Claude may ask you to confirm it in the terminal", 3);
   const go = button("Send", "main", () => {
     if (!text.value.trim()) { note.textContent = "Write a message first."; return; }
     send(r.id, { text: text.value }, note, [go]);

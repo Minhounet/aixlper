@@ -502,3 +502,24 @@ marketplace.
 
 - Asked by the author: the repo is public and says "install it", but had no
   licence, so nobody could legally reuse it.
+
+### Writing to Claude from the page, as an option
+
+- Asked by the author, with a limit: the page is for following and simple
+  answers, it doesn't replace the terminal. So it is off by default
+  (`AIXLPER_LIVE_WRITE=on`), adds no new control, and only changes how the
+  existing end-of-turn box delivers its text.
+- The waiting `Stop` hook types the message with `tmux` instead of exiting 2.
+  Claude gets a real prompt, not a "Stop hook feedback" it is told not to
+  take as the user's words. No change in the server.
+- Not chosen: Remote Control (another page, no gateway or API key) and
+  channels (preview, and an outside event, not a prompt).
+- It types only in an empty input box. The first real run proved the need:
+  Claude Code was showing "Make auto mode your default?" with Yes selected,
+  and an Enter would have accepted it. A draft is kept too. Both cases fall
+  back to the old way.
+- A leading `!` gets a space (it would run a shell command), control
+  characters are removed, a last space closes the `@` menu.
+- Run for real through the installed `ci` (Linux, Haiku): page and terminal in
+  turn, several lines, accents, `!`, `@`, a draft. Not seen: a grey suggested
+  prompt in the box. Not tested: Mac, WSL.
