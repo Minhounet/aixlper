@@ -38,3 +38,12 @@ the link, they can accept a change or not.
   the author accepts it, an exception to this repo's auto-commit policy.
 
 Five sarcastic examples added, waiting for an opinion.
+
+## `dajare-humour`: the pun first, not too cynical
+
+**The author, on the five sarcastic examples:** it must have puns, and not be
+too cynical. "Sarcastic" had been taken too far: contempt, doom, no tests. The
+tone is now a light, friendly teasing, and comes after the pun. The example in
+the `SKILL.md` was replaced, since it sets the tone more than the rule does.
+Five new examples lean on sound (*pull/poule*, *verts/vers*, *Java/ça va*) and
+on words with two plain meanings. They wait for an opinion.

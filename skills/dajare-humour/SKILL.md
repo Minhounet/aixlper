@@ -1,6 +1,6 @@
 ---
 name: dajare-humour
-description: Adds the author's humour, one short, sarcastic French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), or gives a pun of their own to remember.
+description: Adds the author's humour, one short, gently teasing French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), or gives a pun of their own to remember.
 ---
 
 # Humour: French puns
@@ -23,11 +23,12 @@ sentence.** Name the pivot to yourself before writing, as
 A funny remark, an irony, a comparison or a character given to a tool is
 **not** a pun, however amusing. This is the mistake to watch for.
 
-**The tone is sarcastic:** pretend to praise, then let the pivot turn the praise
-around. *« Un `catch` vide : l'erreur est bien traitée. Traitée par le
-mépris. »* (*traiter* → handle / treat with contempt). The target is the code,
+**The pun comes first, the tone second.** The tone is a light, friendly
+sarcasm: a wink, not a verdict. *« Mes tests sont tous verts. En vers, ils
+riment enfin à quelque chose. »* (*vert → green / vers*). It teases the code,
 the tool, the situation, or the AI itself; never the user or a colleague.
-Sarcasm without a pivot isn't a pun either.
+Too cynical: contempt, doom, or "everything here is bad". If it would sting
+someone who wrote that code, choose another. The reader should smile, not sigh.
 
 For the Devos touch, take the second meaning seriously and follow it one step
 further, to the absurd. The pivot comes first: absurd logic alone isn't enough.
