@@ -23,3 +23,18 @@ is read to learn or to write several, so it can grow without a cost each time.
 
 **Not done:** the author hasn't rated the new examples, and the line in
 `global/CLAUDE.md` that would ask for a pun at the end of a task isn't added.
+
+## `dajare-humour`: sarcastic, from time to time, accepted by the author
+
+**Asked by the author:** more sarcastic; a pun from time to time is fine; with
+the link, they can accept a change or not.
+
+- **Tone:** false praise turned around by the pivot. Aimed at the code, the tool
+  or the AI, never at a person. The pivot test stays first.
+- **Frequency:** "at the end of every task" became "about once in five, when a
+  good pivot is there". The number is a first guess, to adjust in use. The line
+  is now in `global/CLAUDE.md` ("Humour"), so the skill loads only when a pun is coming.
+- **Learning:** a new example is written in the clone but not committed until
+  the author accepts it, an exception to this repo's auto-commit policy.
+
+Five sarcastic examples added, waiting for an opinion.

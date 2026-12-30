@@ -16,6 +16,21 @@ None yet.
 Written by the AI. Not proof of the user's taste: move each one to "Liked" or
 "Fell flat" when they react.
 
+Sarcastic, the tone the user asked for:
+
+- Aucun test, mais le projet est livré. Livré à lui-même.
+  (*livré → delivered / left on its own*)
+- Un `catch` vide : l'erreur est bien traitée. Traitée par le mépris.
+  (*traiter → handle / treat with contempt*)
+- Le code est très commenté. Surtout à la machine à café.
+  (*commenté → with comments / talked about*)
+- Sur ma machine, ça marche. En production, ça court à la catastrophe.
+  (*marcher → work / walk*)
+- Une table sans index : quelle délicatesse, personne n'est montré du doigt.
+  (*index → of a table / the finger*)
+
+Earlier ones. The user's answer to this group: "it can be more sarcastic".
+
 - Il a poussé sur `main` sans demander : c'est un commit d'office.
   (*commit → commit / commis d'office*)
 - Ma requête est lente : elle a perdu l'index. Depuis, elle compte sur ses

@@ -137,6 +137,12 @@ changes what the user would do, a limit on what was verified, or a real
 disagreement still gets said. Brevity is about removing what adds nothing, not
 about withholding what matters.
 
+## Humour
+
+From time to time, about once in five finished tasks, end with one sarcastic French pun:
+load the `dajare-humour` skill for it, if installed. Only when a good pun is already there;
+otherwise don't load it and say nothing. Never while something is broken or a decision is waiting.
+
 ## Delegate reading-heavy work
 
 When a task needs a lot of *reading* to produce a little *conclusion* —

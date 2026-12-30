@@ -1,6 +1,6 @@
 ---
 name: dajare-humour
-description: Adds the author's humour, one short French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), or gives a pun of their own to remember.
+description: Adds the author's humour, one short, sarcastic French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), or gives a pun of their own to remember.
 ---
 
 # Humour: French puns
@@ -23,6 +23,12 @@ sentence.** Name the pivot to yourself before writing, as
 A funny remark, an irony, a comparison or a character given to a tool is
 **not** a pun, however amusing. This is the mistake to watch for.
 
+**The tone is sarcastic:** pretend to praise, then let the pivot turn the praise
+around. *« Un `catch` vide : l'erreur est bien traitée. Traitée par le
+mépris. »* (*traiter* → handle / treat with contempt). The target is the code,
+the tool, the situation, or the AI itself; never the user or a colleague.
+Sarcasm without a pivot isn't a pun either.
+
 For the Devos touch, take the second meaning seriously and follow it one step
 further, to the absurd. The pivot comes first: absurd logic alone isn't enough.
 
@@ -39,8 +45,10 @@ further, to the absurd. The pivot comes first: absurd logic alone isn't enough.
 
 ## When
 
-- When the user asks, or, if their instructions ask for it, once at the end of
-  a finished task, on the last line.
+- When the user asks.
+- From time to time without being asked, if their instructions allow it: on the
+  last line of a finished task, only when a good pivot is already there, and
+  not more than about once in five tasks. Rare is funnier.
 - Never in code, comments, commits, docs, tickets or messages to others.
 - Never when something is broken, a decision is waiting, or the user is
   frustrated. Never about a person.
@@ -58,8 +66,10 @@ adding to it. Not for each pun.
 - **The same lesson twice:** turn it into a rule in this file, in one line.
 
 Write to the source of the skill, not to a copy: follow the link if the
-installed folder is one, to its Git repository, and commit there by that
-repository's rules. If the installed skill is a plain copy, an update would
+installed folder is one, to its Git repository. **The user accepts or refuses:** show
+the line, leave it uncommitted, and commit only once they accept; if they
+refuse, remove only that line. This holds even where the repository commits
+automatically. If the installed skill is a plain copy, an update would
 erase the change: show the line to add instead.
 
 The repository may be public: keep only what makes the pun work, never a
@@ -69,4 +79,4 @@ client, a colleague, a ticket or an internal name.
 
 This file loads in full when the skill triggers and stays for the session;
 `references/puns.md` loads only when read. Keep examples there, and here only
-the three that show the kinds. Don't read files or search the web to find a pun.
+the few that show the kinds and the tone. Don't read files or search the web to find a pun.
