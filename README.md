@@ -24,6 +24,7 @@ Each skill is a `SKILL.md` under `skills/<name>/`, following the open
 | [`objection-conception`](skills/objection-conception/SKILL.md) | Keeps a ticket's design and acceptance criteria on disk, and traces them to the code. |
 | [`mujitsu-documentum`](skills/mujitsu-documentum/SKILL.md) | Idempotent bash scripts for Documentum DQL/API work. *Unverified: not yet run on a real docbase.* |
 | [`kurae-bash`](skills/kurae-bash/SKILL.md) | Hardening patterns for interactive bash CLI tools. |
+| [`dajare-humour`](skills/dajare-humour/SKILL.md) | One French pun about the work just done; learns the author's taste. Just for fun. |
 | [`saiban-orchestrator`](skills/saiban-orchestrator/SKILL.md) | **Claude Code only.** Runs a known development process end to end, stopping only at real decisions. |
 
 ## Install

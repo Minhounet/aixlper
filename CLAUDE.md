@@ -97,7 +97,7 @@ starting, rather than force-fitting it into a `SKILL.md`.
 
 ## Active work: skills still being designed
 
-Twelve skills are listed below. Most are in active design and are **not** stable. For each, the
+Thirteen skills are listed below. Most are in active design and are **not** stable. For each, the
 `SKILL.md` is the source of truth for its current rules, and
 `docs/design-log.md` indexes the session-by-session history (split per
 skill under `docs/design-log/`) — every rule addition, correction and worked
@@ -122,6 +122,7 @@ sections without the author asking.**
 | `shoko-playwright` | New, not dogfooded | Validates a web UI change against its ACs with Playwright, one check per AC. |
 | `yusaburi-mutation` | New, dogfooded once (Maven) | Mutation testing (PIT) scoped to the code a task touches. |
 | `tantei-debug` | New, partly dogfooded | Finds *where* a Java bug is when the cause is unknown: logs, then debugger bisection. |
+| `dajare-humour` | New, not dogfooded | The author's humour: one French pun, learning from their reactions. |
 | `saiban-orchestrator` | New, partly dogfooded | **Claude-only.** The known-process runner: modes, a skill pipeline per mode, gates, helper agents. |
 
 Details per skill (dogfooding, eval results, what was and wasn't run):

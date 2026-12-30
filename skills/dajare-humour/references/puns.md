@@ -1,0 +1,51 @@
+# The collection
+
+> Read this when asked for several puns, or before adding one. One line per
+> pun, with its pivot: `word → meaning 1 / meaning 2`.
+
+## The user's own puns
+
+None yet.
+
+## Liked
+
+None yet.
+
+## Waiting for an opinion
+
+Written by the AI. Not proof of the user's taste: move each one to "Liked" or
+"Fell flat" when they react.
+
+- Il a poussé sur `main` sans demander : c'est un commit d'office.
+  (*commit → commit / commis d'office*)
+- Ma requête est lente : elle a perdu l'index. Depuis, elle compte sur ses
+  autres doigts. (*index → of a table / the finger*)
+- Trop de comptes, trop de connexions : j'ai des maux de passe.
+  (*maux → mots / maux*)
+- J'ai dit à la boucle infinie de la boucler. Elle ne sait pas comment.
+  (*la boucler → be quiet / close the loop*)
+- Le cache avait expiré. Et il me l'avait caché !
+  (*cache → the memory / cacher*; *expirer → be out of date / die*)
+
+## Fell flat
+
+- On me dit : « Ce bug, il faut le reproduire. » Comme si un seul ne suffisait
+  pas ! Said in a group of four: "not really pun".
+- J'ai lancé une exception. Personne ne l'a attrapée. Depuis, elle remonte…
+  et moi, je descends dans les logs. Same group: "not really pun".
+- Mon code est couvert à 100 %. Il a quand même attrapé un bug. Same group:
+  "not really pun".
+
+Lesson: absurd logic or a loose double meaning isn't enough. The pivot must be
+clear at once.
+
+## Raymond Devos, the reference
+
+Quoted from memory, not checked against the texts.
+
+- « Une fois rien, c'est rien ; deux fois rien, ce n'est pas beaucoup, mais
+  pour trois fois rien, on peut déjà s'acheter quelque chose, et pour pas
+  cher. » (*trois fois rien → almost nothing / three times nothing*)
+- « Se coucher tard nuit. » (*nuit → the night / harms*)
+- « Qui prête à rire n'est pas sûr d'être remboursé. »
+  (*prêter → give cause to / lend*)

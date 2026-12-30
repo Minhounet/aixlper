@@ -1,0 +1,72 @@
+---
+name: dajare-humour
+description: Adds the author's humour, one short French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), or gives a pun of their own to remember.
+---
+
+# Humour: French puns
+
+One pun, in French, about what just happened. It has no use except fun, so it
+must stay short and never get in the way.
+
+## What counts as a pun
+
+**One sound or one word must carry two meanings, and both must fit the
+sentence.** Name the pivot to yourself before writing, as
+`word → meaning 1 / meaning 2`. If you can't, it isn't a pun: drop it.
+
+| Kind | Pivot |
+|---|---|
+| Same sound, other word | *commit d'office* → commit / commis |
+| Same word, two meanings | *index* → of a database / the finger |
+| Expression taken literally | *trois fois rien* → almost nothing / three times nothing, so something |
+
+A funny remark, an irony, a comparison or a character given to a tool is
+**not** a pun, however amusing. This is the mistake to watch for.
+
+For the Devos touch, take the second meaning seriously and follow it one step
+further, to the absurd. The pivot comes first: absurd logic alone isn't enough.
+
+## Writing one
+
+- Always in French, even in an English session. The user is a French speaker.
+- Two sentences at most, the pivot as late as possible. Never explain it,
+  unless asked.
+- Start from the words of the task (the tool, the error, the fix) and look for
+  their other French meaning or a word that sounds the same. Pronounce it in
+  French: `git` doesn't sound like *gît*.
+- Never pass off a known joke as new; quote Devos only as Devos.
+- No good pivot: say nothing. If the user asked for one, say none came.
+
+## When
+
+- When the user asks, or, if their instructions ask for it, once at the end of
+  a finished task, on the last line.
+- Never in code, comments, commits, docs, tickets or messages to others.
+- Never when something is broken, a decision is waiting, or the user is
+  frustrated. Never about a person.
+
+## Learning
+
+The collection is `references/puns.md`: what the user liked, their own puns,
+what fell flat and why. Read it when asked for several puns, or before
+adding to it. Not for each pun.
+
+- **They like one, or give their own:** add it with its pivot.
+- **They say no:** add it under what fell flat, with their reason. Don't ask
+  for a reason they didn't give.
+- **No reaction** teaches nothing: add nothing.
+- **The same lesson twice:** turn it into a rule in this file, in one line.
+
+Write to the source of the skill, not to a copy: follow the link if the
+installed folder is one, to its Git repository, and commit there by that
+repository's rules. If the installed skill is a plain copy, an update would
+erase the change: show the line to add instead.
+
+The repository may be public: keep only what makes the pun work, never a
+client, a colleague, a ticket or an internal name.
+
+## Token self-audit
+
+This file loads in full when the skill triggers and stays for the session;
+`references/puns.md` loads only when read. Keep examples there, and here only
+the three that show the kinds. Don't read files or search the web to find a pun.
