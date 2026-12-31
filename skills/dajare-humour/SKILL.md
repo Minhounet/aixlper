@@ -44,11 +44,15 @@ further, to the absurd. The pivot comes first: absurd logic alone isn't enough.
 - Never pass off a known joke as new; quote Devos only as Devos.
 - No good pivot: say nothing. If the user asked for one, say none came.
 
+- Put it on a line of its own that starts with 🥁, last in the message (just
+  before a closing line that another skill requires). The `court-live` page
+  shows that line as a pop-up.
+
 ## When
 
 - When the user asks.
-- From time to time without being asked, if their instructions allow it: on the
-  last line of a finished task, only when a good pivot is already there, and
+- From time to time without being asked, if their instructions allow it: at
+  the end of a finished task, only when a good pivot is already there, and
   not more than about once in five tasks. Rare is funnier.
 - Never in code, comments, commits, docs, tickets or messages to others.
 - Never when something is broken, a decision is waiting, or the user is
@@ -64,6 +68,10 @@ adding to it. Not for each pun.
 - **They say no:** add it under what fell flat, with their reason. Don't ask
   for a reason they didn't give.
 - **No reaction** teaches nothing: add nothing.
+- **Votes given on the `court-live` page:** each time you add to the
+  collection, also take the lines `- [ ] <date> dajare-humour: liked: …` or
+  `… fell flat: …` of `~/.claude/aixlper-notes.md`, if that file exists. Turn
+  their `[ ]` into `[x]`. A vote is the user's answer: don't ask again.
 - **The same lesson twice:** turn it into a rule in this file, in one line.
 
 Write to the source of the skill, not to a copy: follow the link if the

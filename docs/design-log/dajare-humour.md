@@ -55,3 +55,20 @@ technical word sound like an everyday French one, so the skill now tries that
 kind first (a lead from two examples, not a proof). The tone example in the
 `SKILL.md`, *verts/vers*, wasn't picked: replaced by *pull/poule*. The other
 three stay in the collection as not picked, without a reason.
+
+## `dajare-humour`: a pop-up on the court-live page
+
+**Asked by the author:** can the dashboard handle the puns, like a pop-up?
+
+- **How it travels:** the pun is on a line that starts with 🥁. The hook that
+  already runs at the end of a turn records it, so Claude spends nothing more.
+  The line is left out of "how the turn ended" on the card.
+- **When:** the newest pun not seen, hidden while any chat waits for an answer,
+  and without taking the focus. What was seen is kept by the browser.
+- **The vote is a Workshop note** (`liked:` / `fell flat:`), not a change to the
+  skill: the Workshop's rule, "no skill is ever changed from here", stands, and
+  no new way into the server was needed. The skill takes the votes the next time
+  it adds to its collection, and improve mode sees them too. Without a clone
+  there is nowhere to learn, so only "Close" is shown.
+
+**Not tried:** a real session where Claude writes the pun and learns from the vote.

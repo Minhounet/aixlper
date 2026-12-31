@@ -10,7 +10,8 @@ All the files are in `plugins/court-live/page/`.
 
 ![The page, with the name of the component and of its file on each part](assets/court-live-map.webp)
 
-The animals are not in this picture: they are drawn in `index.html`, outside Vue. The
+The animals are not in this picture: they are drawn in `index.html`, outside Vue. Nor is
+the pop-up of a pun (`pun.js`), which shows only now and then. The
 chats are made up.
 
 ## 2. The components
@@ -24,6 +25,7 @@ flowchart TD
     Budget["<b>BudgetLine</b><br/>the budget bar<br/><i>budget.js</i>"]
     Card["<b>ChatCard</b><br/>the card of one chat<br/><i>chat.js</i>"]
     Workshop["<b>Workshop</b><br/>the Workshop tab<br/><i>workshop.js</i>"]
+    Pun["<b>PunPopup</b><br/>a pun, in the corner<br/><i>pun.js</i>"]
     Ask["<b>Ask</b><br/>one request of Claude<br/><i>answers.js</i>"]
     Reply["<b>ReplyForm</b><br/>your next message<br/><i>answers.js</i>"]
     Permission["<b>PermissionForm</b><br/>Allow once / Refuse<br/><i>answers.js</i>"]
@@ -32,6 +34,7 @@ flowchart TD
     App --> Budget
     App -->|one per chat| Card
     App --> Workshop
+    App -->|a new pun| Pun
     Card -->|one per request| Ask
     Card -->|when it is your turn| Reply
     Ask -->|a permission| Permission

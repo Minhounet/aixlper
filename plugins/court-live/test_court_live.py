@@ -154,6 +154,24 @@ class Outcome(unittest.TestCase):
         self.assertEqual("", cl.outcome([]))
 
 
+class Pun(unittest.TestCase):
+    def stop(self, message):
+        return cl.to_event({"hook_event_name": "Stop", "last_assistant_message": message})
+
+    def test_found_and_left_out_of_the_outcome(self):
+        save = "💾 Save point: /clear is safe"
+        for line in ("🥁 Alors, Java mieux ?", "> 🥁 *Alors, Java mieux ?*", "**🥁 Alors, Java mieux ?**"):
+            e = self.stop(f"a · b · c\n\n{line}\n{save}")
+            self.assertEqual(("a · b · c", "Alors, Java mieux ?"), (e["text"], e["pun"]))
+        self.assertNotIn("pun", self.stop("Done, with a 🥁 inside."))
+        self.assertNotIn("pun", self.stop("Done.\n🥁"))
+
+    def test_stays_until_the_next_one(self):
+        s = state(ev(1, "UserPromptSubmit"), ev(5, "Stop", pun="Un"), ev(6, "UserPromptSubmit"), ev(9, "Stop"))
+        self.assertEqual({"text": "Un", "since": 5}, s["pun"])
+        self.assertIsNone(state(ev(1, "Stop"))["pun"])
+
+
 class Repository(unittest.TestCase):
     def test_same_repository_worktree_and_home(self):
         with tempfile.TemporaryDirectory() as tmp:

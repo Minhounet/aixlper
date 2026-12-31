@@ -10,6 +10,7 @@ export const board = reactive({
   tab: "chats",      // or "workshop"
   open: load("court-live-open", []),   // ids of the unfolded chats
   colours: load("court-live-hues", {}),  // id of a chat -> its place in COLOURS
+  seenPuns: load("court-live-puns", []),  // ids of the puns voted for or closed
 });
 
 let offset = 0;  // between the server's clock and this one
@@ -76,6 +77,11 @@ export function unfold(ids, open) {
   const others = board.open.filter(id => !ids.includes(id));
   board.open = open ? [...others, ...ids].slice(-50) : others;
   save("court-live-open", board.open);
+}
+
+export function sawPun(id) {
+  board.seenPuns = [...board.seenPuns, id].slice(-200);
+  save("court-live-puns", board.seenPuns);
 }
 
 // ---- One colour per chat, the least used one first.

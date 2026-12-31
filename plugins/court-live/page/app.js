@@ -5,6 +5,7 @@ import { createApp, nextTick } from "./vue.js";
 import { board, refresh, unfold } from "./board.js";
 import BudgetLine from "./budget.js";
 import ChatCard from "./chat.js";
+import PunPopup from "./pun.js";
 import { shoutNews } from "./shout.js";
 import Workshop from "./workshop.js";
 import { count, dollars, length } from "./words.js";
@@ -14,7 +15,7 @@ const PLAIN = { title: "Claude Code, live", floor: "Sessions", docket: "Open dec
 
 const App = {
   name: "App",
-  components: { BudgetLine, ChatCard, Workshop },
+  components: { BudgetLine, ChatCard, PunPopup, Workshop },
 
   template: `
     <header>
@@ -79,6 +80,9 @@ const App = {
       </div>
 
       <workshop v-if="state.answers" :shown="board.tab === 'workshop'" @found="found"></workshop>
+      <div id="pun" aria-live="polite">
+        <pun-popup v-if="pun" :key="pun.id" :pun="pun" :votes="wishes !== null"></pun-popup>
+      </div>
     </template>`,
 
   data: () => ({ board, wishes: null }),  // wishes: how many suggestions, null without a Workshop
@@ -93,6 +97,15 @@ const App = {
     waiting() { return this.chats.filter(chat => chat.waits.length); },
     working() { return this.chats.filter(chat => !chat.waits.length && chat.shown === "working").length; },
     yourTurn() { return this.chats.filter(chat => !chat.waits.length && ["your_turn", "error"].includes(chat.shown)).length; },
+
+    // The newest pun not seen yet, but never over a chat that waits for you.
+    pun() {
+      if (this.waiting.length) return null;
+      return this.chats.filter(chat => chat.pun)
+        .map(chat => ({ ...chat.pun, id: chat.id + chat.pun.since, project: chat.project }))
+        .filter(pun => !board.seenPuns.includes(pun.id))
+        .sort((a, b) => b.since - a.since)[0] || null;
+    },
 
     total() {
       const today = this.state.costs && this.state.costs.today;

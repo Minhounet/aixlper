@@ -190,6 +190,15 @@ def outcome(lines):
     return (status or said or lines or [""])[-1].strip()
 
 
+PUN = re.compile(r"[\s>*_]*🥁[\s*_]*(.*?)[\s*_]*")
+
+
+def split_pun(lines):
+    """The other lines, and the pun of the dajare-humour skill: the last line that starts with 🥁."""
+    puns = [m[1] for m in map(PUN.fullmatch, lines) if m]
+    return [l for l in lines if not PUN.fullmatch(l)], (puns or [""])[-1]
+
+
 def to_event(data):
     name = data.get("hook_event_name")
     event = {"t": round(time.time(), 3), "e": name, "cwd": data.get("cwd"),
@@ -209,7 +218,9 @@ def to_event(data):
         event["text"] = short(data.get("prompt"), 500)
     elif name == "Stop":
         lines = [l for l in str(data.get("last_assistant_message") or "").splitlines() if l.strip()]
+        lines, pun = split_pun(lines)
         event["text"] = short(outcome(lines), 240)
+        event["pun"] = short(pun, 400)
     elif name == "StopFailure":
         event["text"] = short(data.get("error"))
     elif name == "SessionStart":
@@ -512,7 +523,7 @@ def session_state(session, events, guess=True):
     guess: also take a request for settled when a later batch of calls goes on."""
     s = {"id": session, "cwd": "", "state": "idle", "since": 0, "last": 0,
          "start": events[0]["t"] if events else 0, "prompt": "", "text": "", "skills": [], "versions": {},
-         "task": "", "title": "", "calls": 0, "helpers": 0, "timeline": []}
+         "task": "", "title": "", "pun": None, "calls": 0, "helpers": 0, "timeline": []}
     agents, waits, closed = {}, [], set()
 
     def shown():
@@ -594,6 +605,8 @@ def session_state(session, events, guess=True):
             stop_agent(key, t)
             if key == MAIN:
                 enter("your_turn" if name == "Stop" else "error", t, e.get("text", ""))
+                if e.get("pun"):
+                    s["pun"] = {"text": e["pun"], "since": t}
         elif name == "Interrupt":  # Esc: no Stop follows
             for other in list(agents):
                 stop_agent(other, t)

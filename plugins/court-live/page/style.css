@@ -69,6 +69,10 @@ select { font:inherit; max-width:100%; min-height:40px; margin-top:8px; padding:
 .meter { height:12px; margin:6px 0 0; border-radius:4px; overflow:hidden; background:var(--line) } .meter i { display:block; height:100%; background:var(--work) }
 .meter.warn i { background:var(--turn) } .meter.critical i { background:var(--wait) }
 p { margin:6px 0 0 } .empty { color:var(--soft); margin:0 }
+/* A pun, in the corner. */
+#pun { position:fixed; right:16px; bottom:16px; z-index:4; width:min(400px,calc(100% - 32px)) } #pun .card { box-shadow:0 8px 24px #0006 }
+.joke { font-size:19px } @media (prefers-reduced-motion:no-preference) { #pun .card { animation:pop .25s ease-out } }
+@keyframes pop { from { transform:translateY(40px); opacity:0 } }
 
 /* Court style (body.court). AIXLPER_NO_COURT=1 leaves the plain page above. */
 #scene, .burst, #yell { display:none }

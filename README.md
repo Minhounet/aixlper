@@ -69,7 +69,8 @@ updates itself, but ships every skill, Claude-only ones included. Use one or the
 
 Each chat has its colour and an emoji for its subject, a dot pulses while it works, and chats of the
 same git repository (worktrees included) share one frame. A permission shows one line and names risky words such as `rm`; the whole command is a click away. The hedgehog shouts NOT SO FAST! over the page when a
-chat starts waiting for you, the fox OBJECTION! when `kenji-reviewer` starts.
+chat starts waiting for you, the fox OBJECTION! when `kenji-reviewer` starts. With the `dajare-humour` skill,
+its pun pops up in a corner; where the skills are linked to a clone, you can vote and the skill learns from it.
 
 `court-live` records the sessions started after its install. This starts its page in the background
 (or finds the one already running) and prints the link to open; `down` instead of `up` stops it:
