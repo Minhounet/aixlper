@@ -9,25 +9,27 @@ None yet.
 
 ## Liked
 
-None yet.
+- J'ai ouvert une pull request. Depuis, j'attends qu'elle ponde.
+  (*pull, said the English way → poule*)
+- Le correctif est passé. Alors, Java mieux ?
+  (*Java → ça va*)
+
+What they share: a technical word, heard as an everyday French word. Short,
+silly, no judgement. Try this kind first.
 
 ## Waiting for an opinion
 
 Written by the AI. Not proof of the user's taste: move each one to "Liked" or
 "Fell flat" when they react.
 
-Pun first, light tone, what the user asked for last:
+Shown with the two liked ones and not picked, no reason given:
 
-- J'ai ouvert une pull request. Depuis, j'attends qu'elle ponde.
-  (*pull, said the English way → poule*)
 - Mes tests sont tous verts. En vers, ils riment enfin à quelque chose.
   (*verts → vers*; *rimer à → rhyme / make sense*)
 - Deux caches l'un derrière l'autre : forcément, la donnée joue à cache-cache.
   (*cache → the memory / the game*)
 - Douze threads en parallèle, et c'est moi qui ai perdu le fil.
   (*fil → thread / train of thought*)
-- Le correctif est passé. Alors, Java mieux ?
-  (*Java → ça va*)
 
 Sarcastic. The user's answer to this group: must have puns, and "not too
 cynical".

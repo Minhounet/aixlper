@@ -47,3 +47,11 @@ tone is now a light, friendly teasing, and comes after the pun. The example in
 the `SKILL.md` was replaced, since it sets the tone more than the rule does.
 Five new examples lean on sound (*pull/poule*, *verts/vers*, *Java/ça va*) and
 on words with two plain meanings. They wait for an opinion.
+
+## `dajare-humour`: the first two liked puns
+
+**The author picked two of five:** *pull/poule* and *Java/ça va*. Both make a
+technical word sound like an everyday French one, so the skill now tries that
+kind first (a lead from two examples, not a proof). The tone example in the
+`SKILL.md`, *verts/vers*, wasn't picked: replaced by *pull/poule*. The other
+three stay in the collection as not picked, without a reason.
