@@ -72,3 +72,23 @@ three stay in the collection as not picked, without a reason.
   there is nowhere to learn, so only "Close" is shown.
 
 **Not tried:** a real session where Claude writes the pun and learns from the vote.
+
+## `dajare-humour`: the skill improves itself
+
+**The author:** "a great candidate for self improvement". It is: the feedback is
+one click, honest, frequent, and a mistake costs nothing.
+
+**The gap:** votes were kept, but read only when a pun happened to be added.
+Now the skill counts them when it loads and, from five, offers a pass
+(`references/improve.md`). Not improve mode: no transcript to read and no
+inspector needed, only a short list of votes. Improve mode still sees them.
+
+**Guards, since the skill edits its own rules:**
+- three votes that agree for a lesson, and the contrary ones are counted;
+- at most two changes a pass, accepted one by one; a rule can also be removed,
+  so the file doesn't only grow;
+- one pun in four of another kind, or the favourite kind would be the only one
+  ever voted on;
+- the pivot test, the limits and the privacy rule are out of reach.
+
+**Not tried** with real votes. Five and three are first guesses.

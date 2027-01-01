@@ -43,7 +43,9 @@ further, to the absurd. The pivot comes first: absurd logic alone isn't enough.
   French: `git` doesn't sound like *gît*.
 - Never pass off a known joke as new; quote Devos only as Devos.
 - No good pivot: say nothing. If the user asked for one, say none came.
-
+- Never serve a pun of this file or of the collection again: they are examples.
+- About one in four, try another kind than the favourite. Otherwise the votes
+  can only confirm what is already known.
 - Put it on a line of its own that starts with 🥁, last in the message (just
   before a closing line that another skill requires). The `court-live` page
   shows that line as a pop-up.
@@ -68,16 +70,18 @@ adding to it. Not for each pun.
 - **They say no:** add it under what fell flat, with their reason. Don't ask
   for a reason they didn't give.
 - **No reaction** teaches nothing: add nothing.
-- **Votes given on the `court-live` page:** each time you add to the
-  collection, also take the lines `- [ ] <date> dajare-humour: liked: …` or
-  `… fell flat: …` of `~/.claude/aixlper-notes.md`, if that file exists. Turn
-  their `[ ]` into `[x]`. A vote is the user's answer: don't ask again.
+- **Votes given on the `court-live` page** wait in `~/.claude/aixlper-notes.md`.
+  When this skill loads for a pun, count them:
+  `grep -c '^- \[ \] .* dajare-humour: \(liked\|fell flat\): ' ~/.claude/aixlper-notes.md`
+  (no file means none). At five or more, add one line before the pun: how many
+  wait, and "shall I learn from them?". Once per session. If they agree, follow
+  `references/improve.md`.
 - **The same lesson twice:** turn it into a rule in this file, in one line.
 
 Write to the source of the skill, not to a copy: follow the link if the
 installed folder is one, to its Git repository. **The user accepts or refuses:** show
-the line, leave it uncommitted, and commit only once they accept; if they
-refuse, remove only that line. This holds even where the repository commits
+the line, leave it uncommitted, and commit only once they accept (a vote counts as
+accepted); if they refuse, remove only that line. This holds even where the repository commits
 automatically. If the installed skill is a plain copy, an update would
 erase the change: show the line to add instead.
 
