@@ -60,6 +60,9 @@ Earlier ones. The user's answer to this group: "it can be more sarcastic".
 
 ## Fell flat
 
+- Ton image Docker a encore douze couches ? À cet âge-là, elle devrait être
+  propre. (*couches → layers / nappies*) "A little long": the user is more
+  direct and less verbose. The pun itself wasn't refused.
 - On me dit : « Ce bug, il faut le reproduire. » Comme si un seul ne suffisait
   pas ! Said in a group of four: "not really pun".
 - J'ai lancé une exception. Personne ne l'a attrapée. Depuis, elle remonte…

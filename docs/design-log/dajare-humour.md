@@ -107,3 +107,9 @@ already, so it does the counting: from five, the pop-up gives the words to say
 ("apprends de mes votes"). A pun now costs no command. Run again: no permission.
 
 Also: French spaces before `: ; ? !` no longer let the sign start a line.
+
+## `dajare-humour`: short and direct
+
+**The author, on the Docker pun:** a little long, "my way of talking is more
+direct and less verbose". "Two sentences at most" became ten words at most, with
+a before/after example, and the tone example is now the shortest liked pun.
