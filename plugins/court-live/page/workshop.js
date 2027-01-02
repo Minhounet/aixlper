@@ -5,7 +5,7 @@ import { get, post } from "./board.js";
 export default {
   name: "Workshop",
   props: ["shown"],
-  emits: ["found"],  // tells app.js how many suggestions there are, or null without a Workshop
+  emits: ["found"],  // tells app.js how many suggestions there are, or null without a Workshop, and how many votes on puns
 
   template: `
     <div v-if="shop" v-show="shown" id="workshop">
@@ -79,6 +79,7 @@ export default {
     open() { return this.items.filter(item => item.state !== "x"); },
     hidden() { return this.items.filter(item => item.state === "x"); },
     picked() { return this.open.filter(item => item.state === ">").length; },
+    votes() { return this.open.filter(item => item.skill === "dajare-humour" && /^(liked|fell flat): /.test(item.text)).length; },
     listed() { return this.seeHidden ? this.items : this.open; },
     number() { return this.ticked.length || ""; },
     // One group per skill, the longest first, then the hidden ones.
@@ -107,7 +108,7 @@ export default {
       clearTimeout(this.timer);
       try {
         this.shop = await get("/workshop");
-        this.$emit("found", this.shop ? this.open.length : null);
+        this.$emit("found", this.shop ? this.open.length : null, this.votes);
       } catch { /* the top of the page says when the server is gone */ }
       clearTimeout(this.timer);
       this.timer = setTimeout(this.load, this.shown ? 5000 : 60000);

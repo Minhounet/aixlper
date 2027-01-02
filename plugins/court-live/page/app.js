@@ -81,11 +81,15 @@ const App = {
 
       <workshop v-if="state.answers" :shown="board.tab === 'workshop'" @found="found"></workshop>
       <div id="pun" aria-live="polite">
-        <pun-popup v-if="pun" :key="pun.id" :pun="pun" :votes="wishes !== null"></pun-popup>
+        <pun-popup v-if="pun" :key="pun.id" :pun="pun" v-model:votes="votes"></pun-popup>
       </div>
     </template>`,
 
-  data: () => ({ board, wishes: null }),  // wishes: how many suggestions, null without a Workshop
+  data: () => ({
+    board,
+    wishes: null,  // how many suggestions, null without a Workshop
+    votes: null,   // how many votes on puns the skill has not learned from yet, null without a Workshop
+  }),
 
   computed: {
     state() { return board.state; },
@@ -146,8 +150,9 @@ const App = {
 
   methods: {
     length, unfold,
-    found(wishes) {
+    found(wishes, votes) {
       this.wishes = wishes;
+      this.votes = wishes === null ? null : votes;
       if (wishes === null) board.tab = "chats";
     },
     async showWaiting() {

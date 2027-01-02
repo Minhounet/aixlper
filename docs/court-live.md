@@ -1,6 +1,6 @@
 # court-live: where we are
 
-State on 2026-12-31, plugin version 0.17.0. This page says what the dashboard
+State on 2027-01-02, plugin version 0.17.1. This page says what the dashboard
 does today, what was really tested, and what is left. How to install and use it
 is in the [README](../README.md); why each thing is the way it is, in the
 [design log](design-log/general.md).
@@ -22,7 +22,7 @@ on a real computer.
 | **Costs** | Cost of each session and today's total, at list prices. The gateway budget, or your company's own status bar, if there is one. |
 | **Versions** | The board's version, and those of the skills and agents each session used. |
 | **Court** | A judge, a defender and a prosecutor (our own drawings). They shout "NOT SO FAST!" when you are needed and "OBJECTION!" when `kenji-reviewer` works. |
-| **Puns** | With the `dajare-humour` skill: its pun pops up in a corner, never while a chat waits for you. With a Workshop, "Excellent" or "Bof" is kept as a note, from which the skill learns. |
+| **Puns** | With the `dajare-humour` skill: its pun pops up in a corner, never while a chat waits for you. With a Workshop, "Excellent" or "Bof" is kept as a note; from five, the pop-up says how to make the skill learn from them. |
 | **Workshop** | Only when the skills are linked to a clone. Gathers the suggestions of your `ci` runs, takes quick notes, and gives the command that starts improve mode. It changes no skill. |
 
 `ci` starts the page by itself; `court` prints its link again, `court down` stops it.
@@ -112,7 +112,7 @@ development version on purpose: it explains the mistakes.
 
 - macOS, Windows and WSL.
 - A company gateway or a company status bar for real (only simulated).
-- A pun written by Claude in a real session, then learned from your vote.
+- The skill learning from your votes on puns.
 - Many days of daily use, or many old sessions.
 
 ## Known limits

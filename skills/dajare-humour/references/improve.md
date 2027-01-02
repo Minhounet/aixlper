@@ -1,7 +1,7 @@
 # Improving the skill from the votes
 
-> Read this when the user agrees to let the skill learn from the votes that
-> wait, or asks to improve it. One pass, then back to work.
+> Read this when the user asks to learn from the votes that wait, or to
+> improve the skill. One pass, then back to work.
 
 The votes are the lines `- [ ] <date> dajare-humour: liked: …` and
 `… fell flat: …` of `~/.claude/aixlper-notes.md`. A vote is the user's answer

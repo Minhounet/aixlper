@@ -92,3 +92,18 @@ inspector needed, only a short list of votes. Improve mode still sees them.
 - the pivot test, the limits and the privacy rule are out of reach.
 
 **Not tried** with real votes. Five and three are first guesses.
+
+## `dajare-humour`: the first real runs, and no more counting
+
+Four headless runs on Sonnet (`claude -p`, asked for a pun). The skill loaded,
+wrote a true pun each time but one a bit forced (*plan/plant d'exécution*), and
+the hook recorded the line: *image Docker, couches, propre*; *JOIN, mal aux
+jointures*.
+
+**Problem found:** counting the votes before a pun asked for a permission, since
+the notes file is outside the project. An allow rule for `grep` plus
+`Read(~/.claude/aixlper-notes.md)` didn't change it. The page knows the votes
+already, so it does the counting: from five, the pop-up gives the words to say
+("apprends de mes votes"). A pun now costs no command. Run again: no permission.
+
+Also: French spaces before `: ; ? !` no longer let the sign start a line.

@@ -1,6 +1,6 @@
 ---
 name: dajare-humour
-description: Adds the author's humour, one short, gently teasing French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), or gives a pun of their own to remember.
+description: Adds the author's humour, one short, gently teasing French pun (jeu de mots, calembour, in the spirit of Raymond Devos) about the work just done, and learns their taste from their reactions and their own puns. Use when the user asks for a pun, a joke or some humour, reacts to one ("excellent", "bof", "pas un jeu de mots"), gives a pun of their own to remember, or asks to learn from their votes ("apprends de mes votes").
 ---
 
 # Humour: French puns
@@ -70,12 +70,11 @@ adding to it. Not for each pun.
 - **They say no:** add it under what fell flat, with their reason. Don't ask
   for a reason they didn't give.
 - **No reaction** teaches nothing: add nothing.
-- **Votes given on the `court-live` page** wait in `~/.claude/aixlper-notes.md`.
-  When this skill loads for a pun, count them:
-  `grep -c '^- \[ \] .* dajare-humour: \(liked\|fell flat\): ' ~/.claude/aixlper-notes.md`
-  (no file means none). At five or more, add one line before the pun: how many
-  wait, and "shall I learn from them?". Once per session. If they agree, follow
-  `references/improve.md`.
+- **Votes given on the `court-live` page** wait in `~/.claude/aixlper-notes.md`,
+  and the page tells the user when there are enough. Read them only when the
+  user asks to learn ("apprends de mes votes"), then follow
+  `references/improve.md`. Never look for them while making a pun: it would ask
+  for a permission.
 - **The same lesson twice:** turn it into a rule in this file, in one line.
 
 Write to the source of the skill, not to a copy: follow the link if the
